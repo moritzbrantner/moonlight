@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-11-29T06:35:01.091Z",
+  "updated_at": "2026-11-29T12:47:38.448Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -1291,6 +1291,49 @@
         "case_p95_reduction_percent": 56.93551126055056,
         "target_p50_reduction_percent": 57.0225679623791,
         "target_p95_reduction_percent": 56.93551126055056
+      }
+    },
+    {
+      "commit": "6810074c9c431d244aed5a69c4c0d7cd37cd1e6f",
+      "timestamp": "2026-11-29T12:45:35Z",
+      "generated_at": "2026-11-29T12:46:31.132800+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+        "cargo": "cargo 1.100.0 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "6810074c9c431d244aed5a69c4c0d7cd37cd1e6f"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 90.45086049999895,
+        "suite_p95_ms": 93.26213454998253,
+        "case_p50_ms": 3.618034419999958,
+        "case_p95_ms": 3.7304853819993014,
+        "target_p50_ms": 1.809017209999979,
+        "target_p95_ms": 1.8652426909996507,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 43.34268899999927,
+        "suite_p95_ms": 44.52257370001008,
+        "case_p50_ms": 1.7337075599999707,
+        "case_p95_ms": 1.7809029480004028,
+        "target_p50_ms": 0.8668537799999854,
+        "target_p95_ms": 0.8904514740002014,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 52.08150728427866,
+        "case_p95_reduction_percent": 52.26082491587321,
+        "target_p50_reduction_percent": 52.08150728427866,
+        "target_p95_reduction_percent": 52.26082491587321
       }
     }
   ]
