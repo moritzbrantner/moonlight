@@ -1,7 +1,7 @@
 use assert_cmd::cargo::cargo_bin;
 use bytes::Bytes;
-use chrono::Utc;
 use criterion::{criterion_group, criterion_main, BatchSize, Criterion};
+use jiff::Timestamp;
 use moonlight_core::{
     compare::{capture_body, compare_targets, CompareConfig},
     storage::{Storage, StorageOptions},
@@ -94,7 +94,7 @@ fn target(latency_ms: u128) -> TargetObservation {
 fn fixture_run(index: usize) -> ComparisonRun {
     ComparisonRun {
         id: Uuid::new_v4(),
-        timestamp: Utc::now(),
+        timestamp: Timestamp::now(),
         adapter: Adapter::Cli,
         input: RunInput::Cli {
             primary_command: format!("fixture-{index}-primary"),

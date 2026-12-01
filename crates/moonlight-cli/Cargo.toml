@@ -17,7 +17,7 @@ version.workspace = true
 [dependencies]
 anyhow.workspace = true
 bytes.workspace = true
-chrono.workspace = true
+jiff.workspace = true
 clap.workspace = true
 hex.workspace = true
 moonlight-core = { version = "0.1.2", path = "../moonlight-core" }

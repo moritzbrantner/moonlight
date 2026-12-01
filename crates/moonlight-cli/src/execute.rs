@@ -2,7 +2,7 @@ use crate::{
     command::run_command_with_redactions,
     types::{Case, PreparedCase, TargetCommand},
 };
-use chrono::Utc;
+use jiff::Timestamp;
 use moonlight_core::{
     compare::capture_body,
     run::{build_comparison_run, CapturedTargets, RunMetadata},
@@ -19,7 +19,7 @@ pub(crate) async fn execute_case(prepared: PreparedCase, serial_targets: bool) -
     let targets = run_targets(&case, serial_targets).await;
     let metadata = RunMetadata {
         id: Uuid::new_v4(),
-        timestamp: Utc::now(),
+        timestamp: Timestamp::now(),
         adapter: Adapter::Cli,
         input: RunInput::Cli {
             primary_command: case.primary.display(),
