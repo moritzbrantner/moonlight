@@ -25,6 +25,12 @@ ignore = true
 name = "webpki-roots"
 allow = ["CDLA-Permissive-2.0"]
 
+# reqwest 0.13 with rustls verifies through rustls-platform-verifier, which
+# ships the Mozilla root store as webpki-root-certs under the same license.
+[[licenses.exceptions]]
+name = "webpki-root-certs"
+allow = ["CDLA-Permissive-2.0"]
+
 [bans]
 multiple-versions = "warn"
 wildcards = "allow"
