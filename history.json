@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-02T08:11:17.419Z",
+  "updated_at": "2026-12-02T09:21:28.731Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -1721,6 +1721,49 @@
         "case_p95_reduction_percent": 52.83010440048849,
         "target_p50_reduction_percent": 52.73425915759545,
         "target_p95_reduction_percent": 52.83010440048849
+      }
+    },
+    {
+      "commit": "8c0007e16bdec6a5ddb17284fe3c21d89c7ce86f",
+      "timestamp": "2026-12-02T09:18:58Z",
+      "generated_at": "2026-12-02T09:20:04.859052+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "8c0007e16bdec6a5ddb17284fe3c21d89c7ce86f"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 119.75618150000855,
+        "suite_p95_ms": 122.95920850000641,
+        "case_p50_ms": 4.790247260000342,
+        "case_p95_ms": 4.9183683400002565,
+        "target_p50_ms": 2.395123630000171,
+        "target_p95_ms": 2.4591841700001282,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 52.094278999987864,
+        "suite_p95_ms": 53.47718790001181,
+        "case_p50_ms": 2.0837711599995146,
+        "case_p95_ms": 2.1390875160004725,
+        "target_p50_ms": 1.0418855799997573,
+        "target_p95_ms": 1.0695437580002363,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 56.499716050161354,
+        "case_p95_reduction_percent": 56.50818791663821,
+        "target_p50_reduction_percent": 56.499716050161354,
+        "target_p95_reduction_percent": 56.50818791663821
       }
     }
   ]
