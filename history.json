@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-02T05:13:45.523Z",
+  "updated_at": "2026-12-02T08:11:17.419Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -1678,6 +1678,49 @@
         "case_p95_reduction_percent": 56.68769186011696,
         "target_p50_reduction_percent": 57.50699174143802,
         "target_p95_reduction_percent": 56.68769186011696
+      }
+    },
+    {
+      "commit": "31d744fe8fb84476c01c5fbb428d2ec4d08bed59",
+      "timestamp": "2026-12-02T08:09:10Z",
+      "generated_at": "2026-12-02T08:10:09.299458+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "31d744fe8fb84476c01c5fbb428d2ec4d08bed59"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 92.30959299998176,
+        "suite_p95_ms": 94.76421079999682,
+        "case_p50_ms": 3.6923837199992704,
+        "case_p95_ms": 3.7905684319998727,
+        "target_p50_ms": 1.8461918599996352,
+        "target_p95_ms": 1.8952842159999364,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 43.630813000049784,
+        "suite_p95_ms": 44.70017930005952,
+        "case_p50_ms": 1.7452325200019914,
+        "case_p95_ms": 1.7880071720023807,
+        "target_p50_ms": 0.8726162600009957,
+        "target_p95_ms": 0.8940035860011903,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 52.73425915759545,
+        "case_p95_reduction_percent": 52.83010440048849,
+        "target_p50_reduction_percent": 52.73425915759545,
+        "target_p95_reduction_percent": 52.83010440048849
       }
     }
   ]
