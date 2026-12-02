@@ -1,10 +1,7 @@
 [advisories]
 version = 2
 yanked = "warn"
-ignore = [
-    # chrono is a dependency for timestamps; moving to jiff or time is its own change.
-    { id = "RUSTSEC-2026-0543", reason = "chrono unmaintained; replacement not yet scheduled" },
-]
+ignore = []
 
 [licenses]
 version = 2

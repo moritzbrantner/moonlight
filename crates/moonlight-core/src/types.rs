@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use ts_rs::TS;
@@ -131,7 +131,8 @@ pub enum RunInput {
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct ComparisonRun {
     pub id: Uuid,
-    pub timestamp: DateTime<Utc>,
+    #[ts(type = "string")]
+    pub timestamp: Timestamp,
     pub adapter: Adapter,
     pub input: RunInput,
     #[ts(type = "Record<string, string>")]
@@ -146,7 +147,8 @@ pub struct ComparisonRun {
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct ComparisonRunListItem {
     pub id: Uuid,
-    pub timestamp: DateTime<Utc>,
+    #[ts(type = "string")]
+    pub timestamp: Timestamp,
     pub adapter: Adapter,
     pub input: RunInput,
     pub primary_status: Option<u16>,

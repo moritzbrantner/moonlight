@@ -44,7 +44,7 @@ fn render_markdown(run: &ComparisonRun, config: Option<&AppConfig>) -> String {
         run.comparison.classification
     ));
     output.push_str(&format!("- Adapter: `{:?}`\n", run.adapter));
-    output.push_str(&format!("- Timestamp: `{}`\n", run.timestamp.to_rfc3339()));
+    output.push_str(&format!("- Timestamp: `{}`\n", run.timestamp));
     output.push_str(&format!("- Input: `{}`\n\n", input_label(run)));
 
     output.push_str("## Targets\n\n");

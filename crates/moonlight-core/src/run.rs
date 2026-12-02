@@ -3,7 +3,7 @@ use crate::{
     target::CapturedTarget,
     Adapter, BodyCapture, ComparisonRun, RunInput,
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use std::collections::BTreeMap;
 use uuid::Uuid;
 
@@ -11,7 +11,7 @@ use uuid::Uuid;
 #[derive(Debug, Clone)]
 pub struct RunMetadata {
     pub id: Uuid,
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: Timestamp,
     pub adapter: Adapter,
     pub input: RunInput,
     pub request_headers: BTreeMap<String, String>,
@@ -70,7 +70,7 @@ mod tests {
     fn metadata(adapter: Adapter, input: RunInput) -> RunMetadata {
         RunMetadata {
             id: Uuid::nil(),
-            timestamp: DateTime::<Utc>::from_timestamp(1_700_000_000, 0).unwrap(),
+            timestamp: Timestamp::from_second(1_700_000_000).unwrap(),
             adapter,
             input,
             request_headers: BTreeMap::new(),
@@ -147,7 +147,7 @@ mod tests {
         let run = build_comparison_run(
             RunMetadata {
                 id: Uuid::nil(),
-                timestamp: DateTime::<Utc>::from_timestamp(1_700_000_000, 0).unwrap(),
+                timestamp: Timestamp::from_second(1_700_000_000).unwrap(),
                 adapter: Adapter::Http,
                 input: RunInput::Http {
                     method: "POST".to_string(),

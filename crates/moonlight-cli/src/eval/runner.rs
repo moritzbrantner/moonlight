@@ -15,8 +15,8 @@ use crate::{
     },
 };
 use anyhow::bail;
-use chrono::Utc;
 use futures::{stream, StreamExt};
+use jiff::Timestamp;
 use moonlight_core::{
     compare::capture_body,
     run::{build_comparison_run, CapturedTargets, RunMetadata},
@@ -191,7 +191,7 @@ async fn execute_check(
 
     let metadata = RunMetadata {
         id: Uuid::new_v4(),
-        timestamp: Utc::now(),
+        timestamp: Timestamp::now(),
         adapter: Adapter::Project,
         input: RunInput::Project {
             eval_id,
