@@ -74,6 +74,8 @@ If a blocking evaluation begins producing unexplained noise, environment-depende
 
 Performance thresholds and acceptable regressions belong to the consumer/evaluation policy. They do not belong in runtime-profiler and should not become implicit Moonlight defaults.
 
+See [Evaluating server runtime evidence](runtime-evaluation.md) for the public CLI and policy format.
+
 ## Relationship to coding-tooling
 
 `coding-tooling` discovers and runs repository-declared deterministic capabilities. Moonlight may compare their baseline/candidate outcomes; it does not redefine those capabilities or infer missing repository commands.
