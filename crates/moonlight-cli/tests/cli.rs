@@ -22,3 +22,6 @@ mod cli_support;
 #[cfg(windows)]
 #[path = "cli/windows.rs"]
 mod cli_windows;
+
+#[path = "cli/runtime_profile.rs"]
+mod cli_runtime_profile;
