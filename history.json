@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-05T02:49:24.485Z",
+  "updated_at": "2026-12-05T12:33:19.303Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -1893,6 +1893,49 @@
         "case_p95_reduction_percent": 53.104154544348745,
         "target_p50_reduction_percent": 51.93311473873844,
         "target_p95_reduction_percent": 53.104154544348745
+      }
+    },
+    {
+      "commit": "a0c857f1bddf1260d7725b4418d5d51ba239a823",
+      "timestamp": "2026-12-05T12:31:13Z",
+      "generated_at": "2026-12-05T12:32:04.749701+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "a0c857f1bddf1260d7725b4418d5d51ba239a823"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 110.77852050000558,
+        "suite_p95_ms": 114.71426600000427,
+        "case_p50_ms": 4.431140820000223,
+        "case_p95_ms": 4.588570640000171,
+        "target_p50_ms": 2.2155704100001117,
+        "target_p95_ms": 2.2942853200000854,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 48.63203850000275,
+        "suite_p95_ms": 50.56472509999281,
+        "case_p50_ms": 1.94528154000011,
+        "case_p95_ms": 2.0225890039997125,
+        "target_p50_ms": 0.972640770000055,
+        "target_p95_ms": 1.0112945019998563,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 56.099758075393055,
+        "case_p95_reduction_percent": 55.92115360787739,
+        "target_p50_reduction_percent": 56.099758075393055,
+        "target_p95_reduction_percent": 55.92115360787739
       }
     }
   ]
