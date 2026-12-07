@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-06T06:14:02.678Z",
+  "updated_at": "2026-12-07T23:57:35.604Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -1979,6 +1979,49 @@
         "case_p95_reduction_percent": 53.164797511144045,
         "target_p50_reduction_percent": 53.61852169868444,
         "target_p95_reduction_percent": 53.164797511144045
+      }
+    },
+    {
+      "commit": "dfe4c1b5cb0901fee2c215024fd0c430cfb48968",
+      "timestamp": "2026-12-07T23:55:43Z",
+      "generated_at": "2026-12-07T23:56:29.916700+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "dfe4c1b5cb0901fee2c215024fd0c430cfb48968"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 100.47613750000295,
+        "suite_p95_ms": 103.42688379999743,
+        "case_p50_ms": 4.019045500000118,
+        "case_p95_ms": 4.137075351999897,
+        "target_p50_ms": 2.009522750000059,
+        "target_p95_ms": 2.0685376759999485,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 45.465104500003406,
+        "suite_p95_ms": 46.65239115000546,
+        "case_p50_ms": 1.8186041800001362,
+        "case_p95_ms": 1.8660956460002183,
+        "target_p50_ms": 0.9093020900000681,
+        "target_p95_ms": 0.9330478230001091,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 54.750346070974246,
+        "case_p95_reduction_percent": 54.89336095611282,
+        "target_p50_reduction_percent": 54.750346070974246,
+        "target_p95_reduction_percent": 54.89336095611282
       }
     }
   ]
