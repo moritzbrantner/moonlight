@@ -2,7 +2,7 @@ use super::{scan::warn_corrupt_line, stats::StatsAccumulator};
 use crate::{
     Adapter, Classification, ComparisonRun, ComparisonRunListItem, RunFilter, RunInput, RunPage,
 };
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 use std::{
     collections::VecDeque,
@@ -155,7 +155,7 @@ impl JsonlStorageReader {
 #[derive(Deserialize)]
 struct StoredRunSummary {
     id: Uuid,
-    timestamp: DateTime<Utc>,
+    timestamp: Timestamp,
     adapter: Adapter,
     input: RunInput,
     primary: StoredTargetSummary,

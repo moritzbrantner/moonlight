@@ -1,10 +1,14 @@
+#[path = "../runtime_policy/mod.rs"]
+mod runtime_policy;
+
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode, Output};
+use std::process::{ExitCode, Output};
+use std::time::Duration;
 
 use anyhow::{ensure, Context, Result};
-use chrono::{SecondsFormat, Utc};
 use clap::Parser;
+use jiff::Timestamp;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use uuid::Uuid;
@@ -19,23 +23,60 @@ struct Args {
     #[arg(long, value_name = "PATH", default_value = "runtime-profiler")]
     runtime_profiler: PathBuf,
 
-    #[arg(long, value_name = "PATH")]
-    reference: PathBuf,
+    #[arg(
+        long,
+        value_name = "PATH",
+        required_unless_present = "policy",
+        conflicts_with = "policy"
+    )]
+    reference: Option<PathBuf>,
+
+    #[arg(
+        long,
+        value_name = "PATH",
+        required_unless_present = "policy",
+        conflicts_with = "policy"
+    )]
+    candidate: Option<PathBuf>,
+
+    #[arg(
+        long,
+        value_name = "URI",
+        required_unless_present = "policy",
+        conflicts_with = "policy"
+    )]
+    reference_uri: Option<String>,
+
+    #[arg(
+        long,
+        value_name = "URI",
+        required_unless_present = "policy",
+        conflicts_with = "policy"
+    )]
+    candidate_uri: Option<String>,
 
     #[arg(long, value_name = "PATH")]
-    candidate: PathBuf,
+    policy: Option<PathBuf>,
 
-    #[arg(long, value_name = "URI")]
-    reference_uri: String,
+    #[arg(long, value_enum, default_value_t = Format::Json)]
+    format: Format,
 
-    #[arg(long, value_name = "URI")]
-    candidate_uri: String,
+    #[arg(long, value_name = "SCORE", conflicts_with = "policy", value_parser = clap::value_parser!(u8).range(0..=100))]
+    minimum_score: Option<u8>,
 
-    #[arg(long, value_name = "SCORE", default_value_t = 90, value_parser = clap::value_parser!(u8).range(0..=100))]
-    minimum_score: u8,
-
-    #[arg(long, value_name = "COUNT", default_value_t = 5)]
+    #[arg(
+        long,
+        value_name = "COUNT",
+        default_value_t = 5,
+        conflicts_with = "policy"
+    )]
     minimum_samples: usize,
+}
+
+#[derive(Debug, Clone, Copy, clap::ValueEnum)]
+enum Format {
+    Json,
+    Text,
 }
 
 #[derive(Debug, Deserialize)]
@@ -73,7 +114,7 @@ struct Statistics {
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase")]
+#[serde(rename_all = "camelCase", deny_unknown_fields)]
 struct EvidenceReference {
     schema_version: u32,
     kind: String,
@@ -120,7 +161,7 @@ struct EvaluationIdentity {
 #[derive(Debug, Serialize)]
 #[serde(rename_all = "camelCase")]
 struct PolicyDigestInput {
-    minimum_score: u8,
+    minimum_score: Option<u8>,
     minimum_samples: usize,
     require_full_candidate_success: bool,
 }
@@ -133,40 +174,63 @@ struct PolicyDecision {
     candidate_success_rate: Option<f64>,
 }
 
-fn main() -> Result<ExitCode> {
+#[tokio::main(flavor = "current_thread")]
+async fn main() -> Result<ExitCode> {
     let args = Args::parse();
+    if let Some(policy) = &args.policy {
+        return runtime_policy::run(&args.runtime_profiler, policy, args.format).await;
+    }
+    let reference = args
+        .reference
+        .as_deref()
+        .context("missing reference path")?;
+    let candidate = args
+        .candidate
+        .as_deref()
+        .context("missing candidate path")?;
+    let reference_uri = args
+        .reference_uri
+        .as_deref()
+        .context("missing reference URI")?;
+    let candidate_uri = args
+        .candidate_uri
+        .as_deref()
+        .context("missing candidate URI")?;
     ensure!(args.minimum_samples > 0, "minimum samples must be positive");
     let started_at = timestamp();
 
     let reference_validation =
-        validate_bundle(&args.runtime_profiler, &args.reference, "reference")?;
+        validate_bundle(&args.runtime_profiler, reference, "reference").await?;
     let candidate_validation =
-        validate_bundle(&args.runtime_profiler, &args.candidate, "candidate")?;
+        validate_bundle(&args.runtime_profiler, candidate, "candidate").await?;
 
     let reference_evidence = evidence_reference(
         &args.runtime_profiler,
-        &args.reference,
-        &args.reference_uri,
+        reference,
+        reference_uri,
         "reference",
-    )?;
+    )
+    .await?;
     let candidate_evidence = evidence_reference(
         &args.runtime_profiler,
-        &args.candidate,
-        &args.candidate_uri,
+        candidate,
+        candidate_uri,
         "candidate",
-    )?;
+    )
+    .await?;
 
     let score_output = profiler_output(
         &args.runtime_profiler,
         &[
             "score".to_owned(),
             "--reference".to_owned(),
-            path_arg(&args.reference),
+            path_arg(reference),
             "--candidate".to_owned(),
-            path_arg(&args.candidate),
+            path_arg(candidate),
             "--json".to_owned(),
         ],
-    )?;
+    )
+    .await?;
 
     let (score, decision) = if score_output.status.success() {
         let score: RuntimeScore = parse_stdout(&score_output, "runtime-profiler score")?;
@@ -184,8 +248,8 @@ fn main() -> Result<ExitCode> {
             "runtime-profiler score candidate bundle identity changed during evaluation"
         );
 
-        let reference_metrics = summarize(&args.runtime_profiler, &args.reference, "reference")?;
-        let candidate_metrics = summarize(&args.runtime_profiler, &args.candidate, "candidate")?;
+        let reference_metrics = summarize(&args.runtime_profiler, reference, "reference").await?;
+        let candidate_metrics = summarize(&args.runtime_profiler, candidate, "candidate").await?;
         let decision = evaluate_policy(
             &score,
             &reference_metrics,
@@ -277,7 +341,26 @@ fn main() -> Result<ExitCode> {
         evidence: vec![reference_evidence, candidate_evidence],
     };
 
-    println!("{}", serde_json::to_string_pretty(&result)?);
+    emit(&result, args.format)
+}
+
+fn emit(result: &EvaluationResult, format: Format) -> Result<ExitCode> {
+    match format {
+        Format::Json => println!("{}", serde_json::to_string_pretty(result)?),
+        Format::Text => {
+            println!(
+                "Runtime evaluation {} — {}",
+                result.evaluation_id, result.outcome
+            );
+            println!("{}", result.summary);
+            for (key, value) in &result.metrics {
+                println!("{key}: {value}");
+            }
+            for reference in &result.evidence {
+                println!("Evidence: {} ({})", reference.uri, reference.digest);
+            }
+        }
+    }
 
     Ok(match result.outcome.as_str() {
         "passed" => ExitCode::SUCCESS,
@@ -287,7 +370,7 @@ fn main() -> Result<ExitCode> {
     })
 }
 
-fn validate_bundle(bin: &Path, bundle: &Path, label: &str) -> Result<ValidationReport> {
+async fn validate_bundle(bin: &Path, bundle: &Path, label: &str) -> Result<ValidationReport> {
     let output = profiler_output(
         bin,
         &[
@@ -295,7 +378,8 @@ fn validate_bundle(bin: &Path, bundle: &Path, label: &str) -> Result<ValidationR
             "--bundle".to_owned(),
             path_arg(bundle),
         ],
-    )?;
+    )
+    .await?;
     let report: ValidationReport = parse_stdout(&output, &format!("{label} bundle validation"))?;
     ensure!(
         output.status.success() && report.valid,
@@ -305,7 +389,7 @@ fn validate_bundle(bin: &Path, bundle: &Path, label: &str) -> Result<ValidationR
     Ok(report)
 }
 
-fn evidence_reference(
+async fn evidence_reference(
     bin: &Path,
     bundle: &Path,
     uri: &str,
@@ -320,7 +404,8 @@ fn evidence_reference(
             "--uri".to_owned(),
             uri.to_owned(),
         ],
-    )?;
+    )
+    .await?;
     ensure!(
         output.status.success(),
         "failed to create {label} evidence reference: {}",
@@ -339,7 +424,7 @@ fn evidence_reference(
     Ok(evidence)
 }
 
-fn summarize(bin: &Path, bundle: &Path, label: &str) -> Result<MetricsDocument> {
+async fn summarize(bin: &Path, bundle: &Path, label: &str) -> Result<MetricsDocument> {
     let output = profiler_output(
         bin,
         &[
@@ -348,7 +433,8 @@ fn summarize(bin: &Path, bundle: &Path, label: &str) -> Result<MetricsDocument> 
             path_arg(bundle),
             "--json".to_owned(),
         ],
-    )?;
+    )
+    .await?;
     ensure!(
         output.status.success(),
         "failed to summarize {label} runtime bundle: {}",
@@ -361,7 +447,7 @@ fn evaluate_policy(
     score: &RuntimeScore,
     reference: &MetricsDocument,
     candidate: &MetricsDocument,
-    minimum_score: u8,
+    minimum_score: Option<u8>,
     minimum_samples: usize,
 ) -> PolicyDecision {
     let reference_min = minimum_sample_count(reference);
@@ -382,7 +468,16 @@ fn evaluate_policy(
         };
     }
 
-    if candidate_success_rate.is_none_or(|value| value < 1.0) {
+    if candidate_success_rate.is_none() {
+        return PolicyDecision {
+            outcome: "inconclusive",
+            summary: "Candidate success metric is missing.".to_owned(),
+            minimum_reference_samples: reference_min,
+            minimum_candidate_samples: candidate_min,
+            candidate_success_rate,
+        };
+    }
+    if candidate_success_rate.is_some_and(|value| value < 1.0) {
         return PolicyDecision {
             outcome: "failed",
             summary: "Candidate runtime workload did not complete successfully in every measured iteration."
@@ -393,6 +488,17 @@ fn evaluate_policy(
         };
     }
 
+    let Some(minimum_score) = minimum_score else {
+        return PolicyDecision {
+            outcome: "inconclusive",
+            summary:
+                "Comparable score available. An explicit minimum score is required for a verdict."
+                    .to_owned(),
+            minimum_reference_samples: reference_min,
+            minimum_candidate_samples: candidate_min,
+            candidate_success_rate,
+        };
+    };
     if score.score < minimum_score {
         return PolicyDecision {
             outcome: "failed",
@@ -434,7 +540,7 @@ fn metric_mean(metrics: &MetricsDocument, id: &str) -> Option<f64> {
         .map(|metric| metric.statistics.mean)
 }
 
-fn policy_digest(minimum_score: u8, minimum_samples: usize) -> Result<String> {
+fn policy_digest(minimum_score: Option<u8>, minimum_samples: usize) -> Result<String> {
     let input = PolicyDigestInput {
         minimum_score,
         minimum_samples,
@@ -445,10 +551,14 @@ fn policy_digest(minimum_score: u8, minimum_samples: usize) -> Result<String> {
     Ok(format!("sha256:{}", hex::encode(digest)))
 }
 
-fn profiler_output(bin: &Path, args: &[String]) -> Result<Output> {
-    Command::new(bin)
+async fn profiler_output(bin: &Path, args: &[String]) -> Result<Output> {
+    let output = tokio::process::Command::new(bin)
         .args(args)
-        .output()
+        .kill_on_drop(true)
+        .output();
+    tokio::time::timeout(Duration::from_secs(120), output)
+        .await
+        .context("runtime-profiler command exceeded 120 seconds")?
         .with_context(|| format!("failed to execute runtime-profiler at {}", bin.display()))
 }
 
@@ -484,7 +594,10 @@ fn path_arg(path: &Path) -> String {
 }
 
 fn timestamp() -> String {
-    Utc::now().to_rfc3339_opts(SecondsFormat::Millis, true)
+    // RFC 3339 UTC with millisecond precision, as before.
+    Timestamp::now()
+        .strftime("%Y-%m-%dT%H:%M:%S%.3fZ")
+        .to_string()
 }
 
 #[cfg(test)]
@@ -524,7 +637,7 @@ mod tests {
             ],
         };
 
-        let decision = evaluate_policy(&score(95), &reference, &candidate, 90, 5);
+        let decision = evaluate_policy(&score(95), &reference, &candidate, Some(90), 5);
         assert_eq!(decision.outcome, "passed");
     }
 
@@ -543,7 +656,7 @@ mod tests {
             ],
         };
 
-        let decision = evaluate_policy(&score(100), &reference, &candidate, 90, 5);
+        let decision = evaluate_policy(&score(100), &reference, &candidate, Some(90), 5);
         assert_eq!(decision.outcome, "inconclusive");
     }
 
@@ -562,7 +675,7 @@ mod tests {
             ],
         };
 
-        let decision = evaluate_policy(&score(99), &reference, &candidate, 90, 5);
+        let decision = evaluate_policy(&score(99), &reference, &candidate, Some(90), 5);
         assert_eq!(decision.outcome, "failed");
     }
 }

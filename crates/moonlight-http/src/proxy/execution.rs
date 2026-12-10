@@ -12,8 +12,8 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use bytes::Bytes;
-use chrono::Utc;
 use futures::future::{join3, BoxFuture};
+use jiff::Timestamp;
 use moonlight_core::{
     compare::{capture_body_with_redaction_patterns, capture_headers, CompareConfig},
     config::{AppConfig, ResponseTiming, ReturnFallback, ReturnTarget},
@@ -38,7 +38,7 @@ pub async fn proxy_handler(
     }
 
     let id = Uuid::new_v4();
-    let timestamp = Utc::now();
+    let timestamp = Timestamp::now();
     let method_label = method.to_string();
     let path_label = uri.path().to_string();
     let path = uri.path().to_string();

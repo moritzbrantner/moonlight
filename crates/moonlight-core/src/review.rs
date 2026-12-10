@@ -1,4 +1,4 @@
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, path::PathBuf, sync::Arc};
 use tokio::sync::RwLock;
@@ -69,7 +69,8 @@ pub struct RunReviewState {
     pub status: ReviewStatus,
     pub note: Option<String>,
     pub tags: Vec<String>,
-    pub updated_at: DateTime<Utc>,
+    #[ts(type = "string")]
+    pub updated_at: Timestamp,
 }
 
 impl RunReviewState {
@@ -79,7 +80,7 @@ impl RunReviewState {
             status: ReviewStatus::New,
             note: None,
             tags: Vec::new(),
-            updated_at: Utc::now(),
+            updated_at: Timestamp::now(),
         }
     }
 }
@@ -150,7 +151,7 @@ impl ReviewStore {
                 .into_iter()
                 .filter(|tag| !tag.trim().is_empty())
                 .collect(),
-            updated_at: Utc::now(),
+            updated_at: Timestamp::now(),
         };
 
         {

@@ -3,7 +3,7 @@ use crate::{
     Adapter, BodyCapture, Classification, ComparisonRun, ComparisonSummary, RunInput,
     TargetObservation,
 };
-use chrono::{TimeZone, Utc};
+use jiff::Timestamp;
 use std::collections::BTreeMap;
 use tempfile::tempdir;
 
@@ -36,7 +36,7 @@ fn run(
     let path = path.into();
     ComparisonRun {
         id: Uuid::new_v4(),
-        timestamp: Utc.timestamp_opt(timestamp_seconds, 0).unwrap(),
+        timestamp: Timestamp::from_second(timestamp_seconds).unwrap(),
         adapter: Adapter::Http,
         input: RunInput::Http {
             method: "GET".to_string(),
