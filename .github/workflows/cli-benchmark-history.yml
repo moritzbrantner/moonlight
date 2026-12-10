@@ -12,7 +12,7 @@ jobs:
   publish:
     if: github.ref == 'refs/heads/main'
     name: Measure and publish CLI history
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 30
     steps:
       - name: Check out repository history
