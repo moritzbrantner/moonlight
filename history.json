@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-12T01:35:10.484Z",
+  "updated_at": "2026-12-12T05:23:40.196Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -2366,6 +2366,49 @@
         "case_p95_reduction_percent": 78.18367861625329,
         "target_p50_reduction_percent": 78.59817229368254,
         "target_p95_reduction_percent": 78.18367861625329
+      }
+    },
+    {
+      "commit": "279ac7a89b949707fa401528dba7c8e9afb6576c",
+      "timestamp": "2026-12-12T05:20:54Z",
+      "generated_at": "2026-12-12T05:21:58.531793+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "279ac7a89b949707fa401528dba7c8e9afb6576c"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 243.79001899998798,
+        "suite_p95_ms": 247.00796339999727,
+        "case_p50_ms": 9.75160075999952,
+        "case_p95_ms": 9.88031853599989,
+        "target_p50_ms": 4.87580037999976,
+        "target_p95_ms": 4.940159267999945,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 53.626598999997555,
+        "suite_p95_ms": 56.011404850001156,
+        "case_p50_ms": 2.145063959999902,
+        "case_p95_ms": 2.2404561940000463,
+        "target_p50_ms": 1.072531979999951,
+        "target_p95_ms": 1.1202280970000231,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.00295548604875,
+        "case_p95_reduction_percent": 77.32404895817146,
+        "target_p50_reduction_percent": 78.00295548604875,
+        "target_p95_reduction_percent": 77.32404895817146
       }
     }
   ]
