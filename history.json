@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-14T19:57:50.804Z",
+  "updated_at": "2026-12-15T08:02:19.526Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -2495,6 +2495,49 @@
         "case_p95_reduction_percent": 78.44344960454652,
         "target_p50_reduction_percent": 78.51559770648396,
         "target_p95_reduction_percent": 78.44344960454652
+      }
+    },
+    {
+      "commit": "84a04efaa89c5739771077ec168524105d7538fa",
+      "timestamp": "2026-12-15T07:59:25Z",
+      "generated_at": "2026-12-15T08:00:17.992097+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "84a04efaa89c5739771077ec168524105d7538fa"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 327.46286699999416,
+        "suite_p95_ms": 331.5006008499992,
+        "case_p50_ms": 13.098514679999766,
+        "case_p95_ms": 13.260024033999969,
+        "target_p50_ms": 6.549257339999883,
+        "target_p95_ms": 6.630012016999984,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 70.27488800000015,
+        "suite_p95_ms": 72.7952854000037,
+        "case_p50_ms": 2.810995520000006,
+        "case_p95_ms": 2.9118114160001483,
+        "target_p50_ms": 1.405497760000003,
+        "target_p95_ms": 1.4559057080000741,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.53958568071738,
+        "case_p95_reduction_percent": 78.04067769007065,
+        "target_p50_reduction_percent": 78.53958568071738,
+        "target_p95_reduction_percent": 78.04067769007065
       }
     }
   ]
