@@ -448,3 +448,6 @@ fn git<const N: usize>(cwd: &Path, args: [&str; N]) {
         String::from_utf8_lossy(&output.stderr)
     );
 }
+
+#[path = "contract.rs"]
+mod contract;

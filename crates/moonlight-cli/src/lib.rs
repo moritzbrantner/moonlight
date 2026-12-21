@@ -5,6 +5,7 @@ mod command_form;
 mod config;
 mod eval;
 mod eval_config;
+pub mod evaluation_result;
 mod execute;
 mod input;
 #[cfg(target_os = "linux")]
