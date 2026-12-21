@@ -66,6 +66,21 @@ moonlight eval run --project moonlight.eval.toml --candidate-patch agent.patch -
 
 Inside `moonlight.eval.toml`, prefer `argv = ["program", "arg", ...]` for checks. Retain `command = "..."` only for checks that actually need shell syntax.
 
+### Neutral evaluation results
+
+Use the same project checks for a Git ref or patch. Capture stdout from a live run to retain immutable identities.
+
+```sh
+moonlight eval run --project moonlight.eval.toml --candidate-ref feature --format evaluation-result
+moonlight eval run --project moonlight.eval.toml --candidate-patch agent.patch --format evaluation-result --evidence reference.json --evidence candidate.json
+```
+
+The output is one `agent.evaluation-result/v1` JSON object. The baseline and ref candidate identify the detached commits checked out before evaluation. Patch candidates use `git-tree:<object-id>` for the applied tree, independent of the patch filename. Checks see the patch unstaged. The configuration digest covers effective concurrency, timeout, capture limit and ordered check definitions, including environment and normalization rules. Storage locations, patch paths and worktree retention are excluded.
+
+Each optional `--evidence` file supplies one `agent.evidence/v1` reference. Moonlight checks the reference structure before starting checks and preserves input order. The caller verifies the referenced content and its relationship to the checks. Moonlight does not fetch URIs. Malformed references or setup failures exit with code 2 before a verdict is available.
+
+A match or a fixed baseline failure counts as passed. Reference noise alone is inconclusive. A remaining suspicious difference fails the evaluation, and a target error takes precedence over all other classifications. Read `outcome` for the verdict. The process retains the native project evaluation exit codes. Stored comparison runs and `eval report` keep their existing formats because historical labels cannot establish immutable identities.
+
 ## Agent Workflow
 
 For coding-agent goals, create an Agent Goal issue and follow

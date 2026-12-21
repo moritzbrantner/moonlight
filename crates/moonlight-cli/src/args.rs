@@ -161,9 +161,17 @@ pub(crate) struct EvalRunArgs {
 
     #[arg(
         long,
+        value_name = "PATH",
+        help_heading = "Output",
+        help = "Attach an agent.evidence/v1 JSON reference to evaluation-result (repeatable)"
+    )]
+    pub(crate) evidence: Vec<PathBuf>,
+
+    #[arg(
+        long,
         value_name = "FORMAT",
         default_value = "text",
-        value_parser = ["text", "json", "markdown"],
+        value_parser = ["text", "json", "markdown", "evaluation-result"],
         help_heading = "Output",
         help = "Summary output format"
     )]

@@ -37,6 +37,11 @@ pub(crate) async fn run(args: EvalRunArgs, defaults: &CliDefaults) -> anyhow::Re
     apply_overrides(&mut config, &args)?;
     let checks = prepare_checks(config.checks.clone())?;
 
+    let neutral = args.format == "evaluation-result";
+    if !args.evidence.is_empty() && (!neutral || args.quiet) {
+        bail!("--evidence requires --format evaluation-result without --quiet");
+    }
+    let evidence = super::contract::load_references(&args.evidence)?;
     let eval_id = Uuid::new_v4();
     let repo_root = resolve_repo_root(&config.project.repo)?;
     let work_dir = absolutize(&repo_root, &config.eval.work_dir);
@@ -44,14 +49,21 @@ pub(crate) async fn run(args: EvalRunArgs, defaults: &CliDefaults) -> anyhow::Re
         .storage
         .storage_path
         .unwrap_or_else(|| defaults.storage_path.clone());
-    let worktrees = match prepare_worktrees(
+    let (worktrees, contract) = match prepare_worktrees(
         &repo_root,
         &work_dir,
         eval_id,
         &config.project.baseline_ref,
         &candidate_source,
-    ) {
-        Ok(paths) => paths,
+        neutral,
+    )
+    .and_then(|paths| {
+        let contract = neutral
+            .then(|| super::contract::Evaluation::capture(&config, &paths, &candidate_source))
+            .transpose()?;
+        Ok((paths, contract))
+    }) {
+        Ok(prepared) => prepared,
         Err(error) => {
             let paths = EvalWorktrees::paths(&work_dir, eval_id);
             let _ = cleanup_worktrees(&repo_root, &paths);
@@ -68,14 +80,24 @@ pub(crate) async fn run(args: EvalRunArgs, defaults: &CliDefaults) -> anyhow::Re
         storage_path,
         checks,
     )
-    .await?;
-    let success = summary.failed_checks.is_empty();
+    .await;
+    let success = summary
+        .as_ref()
+        .is_ok_and(|value| value.failed_checks.is_empty());
     if should_cleanup(config.eval.keep_worktrees, success) {
         cleanup_worktrees(&repo_root, &worktrees)?;
     }
 
+    let summary = summary?;
     if !args.quiet {
-        print_summary(&summary, args.format.parse::<EvalOutputFormat>()?)?;
+        if let Some(contract) = contract {
+            println!(
+                "{}",
+                serde_json::to_string(&contract.finish(&summary, evidence))?
+            );
+        } else {
+            print_summary(&summary, args.format.parse::<EvalOutputFormat>()?)?;
+        }
     }
 
     if summary.failed_checks.is_empty() {
@@ -286,6 +308,7 @@ mod tests {
             baseline_ref: None,
             candidate_ref: None,
             candidate_patch: None,
+            evidence: vec![],
             format: "text".to_string(),
             keep_worktrees: None,
             jobs: None,

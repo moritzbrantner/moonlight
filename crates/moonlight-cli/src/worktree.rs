@@ -50,6 +50,7 @@ pub(crate) fn prepare_worktrees(
     eval_id: Uuid,
     baseline_ref: &str,
     candidate: &CandidateSource,
+    capture_tree: bool,
 ) -> anyhow::Result<EvalWorktrees> {
     let paths = EvalWorktrees::paths(work_dir, eval_id);
     if paths.root.exists() {
@@ -69,13 +70,15 @@ pub(crate) fn prepare_worktrees(
             let patch = patch
                 .canonicalize()
                 .with_context(|| format!("failed to resolve patch {}", patch.display()))?;
-            add_worktree(repo_root, &paths.candidate, baseline_ref)?;
+            let baseline = git(&paths.primary, ["rev-parse", "HEAD"])?;
+            add_worktree(repo_root, &paths.candidate, baseline.trim())?;
             git_checked(
                 &paths.candidate,
                 Command::new("git")
                     .arg("-C")
                     .arg(&paths.candidate)
                     .arg("apply")
+                    .args(capture_tree.then_some("--index"))
                     .arg(&patch),
             )
             .with_context(|| format!("failed to apply patch {}", patch.display()))?;
@@ -135,7 +138,7 @@ fn remove_worktree(repo_root: &Path, path: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-fn git<const N: usize>(repo: &Path, args: [&str; N]) -> anyhow::Result<String> {
+pub(crate) fn git<const N: usize>(repo: &Path, args: [&str; N]) -> anyhow::Result<String> {
     let output = Command::new("git")
         .arg("-C")
         .arg(repo)

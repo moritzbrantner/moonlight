@@ -1,3 +1,6 @@
+use moonlight_cli::evaluation_result::{
+    EvaluationIdentity, EvaluationResult, EvaluatorIdentity, EvidenceReference,
+};
 #[path = "../runtime_policy/mod.rs"]
 mod runtime_policy;
 
@@ -111,51 +114,6 @@ struct MetricSummary {
 struct Statistics {
     sample_count: usize,
     mean: f64,
-}
-
-#[derive(Debug, Clone, Deserialize, Serialize)]
-#[serde(rename_all = "camelCase", deny_unknown_fields)]
-struct EvidenceReference {
-    schema_version: u32,
-    kind: String,
-    uri: String,
-    digest: String,
-    created_at: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    media_type: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    size_bytes: Option<serde_json::Number>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct EvaluationResult {
-    schema_version: u32,
-    evaluation_id: String,
-    evaluator: EvaluatorIdentity,
-    baseline: EvaluationIdentity,
-    candidate: EvaluationIdentity,
-    outcome: String,
-    summary: String,
-    metrics: BTreeMap<String, serde_json::Value>,
-    started_at: String,
-    finished_at: String,
-    evidence: Vec<EvidenceReference>,
-}
-
-#[derive(Debug, Serialize)]
-#[serde(rename_all = "camelCase")]
-struct EvaluatorIdentity {
-    component: String,
-    version: String,
-    protocol: String,
-    configuration_digest: String,
-}
-
-#[derive(Debug, Serialize)]
-struct EvaluationIdentity {
-    kind: String,
-    identity: String,
 }
 
 #[derive(Debug, Serialize)]

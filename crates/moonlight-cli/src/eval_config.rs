@@ -2,7 +2,7 @@ use anyhow::{bail, Context};
 use moonlight_core::config::{
     normalize_timeout, DEFAULT_MAX_BODY_CAPTURE_BYTES, DEFAULT_TARGET_TIMEOUT_MS,
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 use std::{
     collections::BTreeMap,
     fs,
@@ -33,7 +33,7 @@ pub(crate) struct EvalSection {
     pub(crate) max_body_capture_bytes: usize,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub(crate) struct CheckConfig {
     pub(crate) id: String,
     pub(crate) name: Option<String>,
@@ -47,7 +47,7 @@ pub(crate) struct CheckConfig {
     pub(crate) normalize_stderr_patterns: Vec<String>,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize)]
 pub(crate) enum CheckCommand {
     Shell(String),
     Argv(Vec<String>),
