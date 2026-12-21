@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-21T13:04:36.933Z",
+  "updated_at": "2026-12-21T22:41:29.018Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -2796,6 +2796,49 @@
         "case_p95_reduction_percent": 78.98963299317259,
         "target_p50_reduction_percent": 79.38412056498197,
         "target_p95_reduction_percent": 78.98963299317259
+      }
+    },
+    {
+      "commit": "7d23752cbd25a499ba36c7b84f45a6aca0674467",
+      "timestamp": "2026-12-21T23:39:00+01:00",
+      "generated_at": "2026-12-21T22:39:50.200936+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "7d23752cbd25a499ba36c7b84f45a6aca0674467"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 245.33941200000697,
+        "suite_p95_ms": 274.9561147000193,
+        "case_p50_ms": 9.813576480000279,
+        "case_p95_ms": 10.998244588000773,
+        "target_p50_ms": 4.9067882400001395,
+        "target_p95_ms": 5.4991222940003865,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 60.990179499995634,
+        "suite_p95_ms": 62.154050249979775,
+        "case_p50_ms": 2.4396071799998253,
+        "case_p95_ms": 2.486162009999191,
+        "target_p50_ms": 1.2198035899999127,
+        "target_p95_ms": 1.2430810049995955,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 75.14048843485698,
+        "case_p95_reduction_percent": 77.39491979736816,
+        "target_p50_reduction_percent": 75.14048843485698,
+        "target_p95_reduction_percent": 77.39491979736816
       }
     }
   ]
