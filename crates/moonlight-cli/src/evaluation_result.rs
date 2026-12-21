@@ -22,6 +22,56 @@ pub struct EvidenceReference {
         skip_serializing_if = "Option::is_none"
     )]
     pub size_bytes: Option<serde_json::Number>,
+    #[serde(
+        default,
+        deserialize_with = "present",
+        skip_serializing_if = "Option::is_none"
+    )]
+    pub context: Option<EvidenceContext>,
+}
+
+/// Correlation labels carried intact across the evaluator boundary.
+#[derive(Debug, Clone, Deserialize, Serialize)]
+#[serde(transparent)]
+pub struct EvidenceContext(
+    #[serde(deserialize_with = "correlation_fields")] BTreeMap<String, serde_json::Value>,
+);
+
+fn correlation_fields<'de, D: serde::Deserializer<'de>>(
+    input: D,
+) -> Result<BTreeMap<String, serde_json::Value>, D::Error> {
+    use serde::de::Error;
+    use serde_json::Value;
+    let fields = BTreeMap::<String, Value>::deserialize(input)?;
+    if fields.is_empty() || (fields.contains_key("attemptId") && !fields.contains_key("runId")) {
+        return Err(D::Error::custom(
+            "empty evidence context or attempt without runId",
+        ));
+    }
+    let nonempty = |value: &Value| value.as_str().is_some_and(|text| !text.is_empty());
+    for (name, value) in &fields {
+        let valid = match name.as_str() {
+            "runId" | "attemptId" | "repository" | "capability" | "scenario" => nonempty(value),
+            "sourceGitSha" => value.as_str().is_some_and(|sha| {
+                (40..=64).contains(&sha.len()) && sha.bytes().all(|byte| byte.is_ascii_hexdigit())
+            }),
+            "candidate" => value.as_object().is_some_and(|candidate| {
+                candidate.len() == 2
+                    && matches!(
+                        candidate.get("kind").and_then(Value::as_str),
+                        Some("git-commit" | "patch")
+                    )
+                    && candidate.get("identity").is_some_and(nonempty)
+            }),
+            _ => false,
+        };
+        if !valid {
+            return Err(D::Error::custom(format!(
+                "invalid evidence context field {name}"
+            )));
+        }
+    }
+    Ok(fields)
 }
 
 // Optional reference fields can be absent, but the schema disallows explicit null.

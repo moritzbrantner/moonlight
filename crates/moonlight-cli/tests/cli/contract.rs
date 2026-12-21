@@ -80,6 +80,29 @@ fn eval_result_keeps_only_valid_evidence_references() {
         fs::write(&path, malformed.to_string()).unwrap();
         run().code(2);
     }
+    reference["context"] = serde_json::json!({
+        "runId": "run-42", "attemptId": "second", "repository": "example/project",
+        "sourceGitSha": "0123456789abcdef0123456789abcdef01234567",
+        "candidate": {"kind": "patch", "identity": "git-tree:abc"},
+        "capability": "benchmark", "scenario": "dense"
+    });
+    fs::write(&path, reference.to_string()).unwrap();
+    let correlated = run().success();
+    let value: Value = serde_json::from_slice(&correlated.get_output().stdout).unwrap();
+    validate_result(&value);
+    assert_eq!(value["evidence"][0], reference);
+    for context in [
+        serde_json::json!({}),
+        serde_json::json!({"attemptId": "orphan"}),
+        serde_json::json!({"sourceGitSha": "main"}),
+        serde_json::json!({"candidate": {"kind": "git-commit"}}),
+        serde_json::json!({"payload": "unexpected"}),
+    ] {
+        let mut malformed = reference.clone();
+        malformed["context"] = context;
+        fs::write(&path, malformed.to_string()).unwrap();
+        run().code(2);
+    }
     reference["payload"] = "unexpected".into();
     fs::write(&path, reference.to_string()).unwrap();
     run().code(2);
