@@ -470,6 +470,80 @@ async fn refresh_skips_reload_when_jsonl_files_are_unchanged() {
 }
 
 #[tokio::test]
+async fn refresh_skips_reload_after_own_inserts_only() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("http-runs.jsonl");
+    let storage = Storage::load(path.clone()).await.unwrap();
+    for (name, second) in [("first", 1), ("second", 2)] {
+        storage
+            .insert(run(name, second, Classification::Match, false))
+            .await
+            .unwrap();
+        assert!(!storage.refresh().await.unwrap(), "{name}");
+    }
+
+    // A record from another process, even between two of our own, is loaded.
+    let other = RunWriter::open(path).await.unwrap();
+    other
+        .append(&run("external", 3, Classification::Match, false))
+        .await
+        .unwrap();
+    other.flush().await.unwrap();
+    storage
+        .insert(run("third", 4, Classification::Match, false))
+        .await
+        .unwrap();
+    assert!(storage.refresh().await.unwrap());
+    assert_eq!(storage.list().await.len(), 4);
+    assert!(!storage.refresh().await.unwrap());
+}
+
+#[tokio::test]
+async fn inserts_finishing_out_of_order_list_like_a_reload() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("http-runs.jsonl");
+    let storage = Storage::load(path.clone()).await.unwrap();
+    for second in [2, 1, 3] {
+        storage
+            .insert(run("any", second, Classification::Match, false))
+            .await
+            .unwrap();
+    }
+    let ids = |runs: Vec<ComparisonRunListItem>| runs.iter().map(|run| run.id).collect::<Vec<_>>();
+    let reloaded = Storage::load(path).await.unwrap();
+    assert_eq!(ids(storage.list().await), ids(reloaded.list().await));
+}
+
+#[test]
+fn bare_storage_file_name_scans_the_current_directory() {
+    assert_eq!(scan_directory(Path::new("runs.jsonl")), Path::new("."));
+    assert_eq!(
+        scan_directory(Path::new("data/runs.jsonl")),
+        Path::new("data")
+    );
+}
+
+#[tokio::test]
+async fn writers_sharing_a_file_never_split_large_records() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("cli-runs.jsonl");
+    let first = RunWriter::open(path.clone()).await.unwrap();
+    let second = RunWriter::open(path.clone()).await.unwrap();
+    let mut large = run("large", 1, Classification::Match, false);
+    large.primary.body.preview = "x".repeat(20_000);
+    for _ in 0..20 {
+        // The first writer has not flushed when the second one appends.
+        first.append(&large).await.unwrap();
+        second.append(&large).await.unwrap();
+        second.flush().await.unwrap();
+        first.flush().await.unwrap();
+    }
+
+    let reader = JsonlStorageReader::new(path);
+    assert_eq!(reader.stats().await.unwrap().total_runs, 40);
+}
+
+#[tokio::test]
 async fn refresh_loads_new_runs_when_write_file_changes() {
     let dir = tempdir().unwrap();
     let path = dir.path().join("http-runs.jsonl");

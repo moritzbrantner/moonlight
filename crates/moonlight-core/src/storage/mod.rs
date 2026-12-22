@@ -19,7 +19,10 @@ use uuid::Uuid;
 pub use reader::JsonlStorageReader;
 pub use retention::StorageOptions;
 use retention::{atomic_write, retain_runs, serialize_runs_jsonl};
-use scan::{load_runs_from_file, load_runs_from_signature, scan_jsonl_files, JsonlFileSignature};
+use scan::{
+    load_runs_from_file, load_runs_from_signature, record_own_append, scan_directory,
+    scan_jsonl_files, JsonlFileSignature,
+};
 use stats::StatsAccumulator;
 pub use writer::RunWriter;
 
@@ -87,10 +90,7 @@ impl Storage {
         if let Some(parent) = write_path.parent() {
             fs::create_dir_all(parent).await?;
         }
-        let scan_dir = write_path
-            .parent()
-            .map(Path::to_path_buf)
-            .unwrap_or_else(|| PathBuf::from("."));
+        let scan_dir = scan_directory(&write_path);
         let scan_signature = scan_jsonl_files(&scan_dir).await?;
         let runs = load_runs_from_signature(&scan_signature).await?;
         let writer = RunWriter::open(write_path.clone()).await?;
@@ -123,7 +123,18 @@ impl Storage {
         }
         let appended_bytes = self.writer.append(&run).await?;
         self.writer.flush().await?;
-        self.runs.write().await.push(run);
+        {
+            // Same order as a reload: concurrent requests can finish out of order.
+            let mut runs = self.runs.write().await;
+            let index = runs.partition_point(|stored| stored.timestamp <= run.timestamp);
+            runs.insert(index, run);
+        }
+        record_own_append(
+            &mut *self.scan_signature.lock().await,
+            &self.write_path,
+            appended_bytes,
+        )
+        .await?;
         if self.options.is_configured() {
             let metadata = fs::metadata(&self.write_path).await?;
             let mut state = self.retention_state.lock().await;
