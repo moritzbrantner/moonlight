@@ -15,6 +15,47 @@ pub(super) struct JsonlFileSignature {
     modified: Option<SystemTime>,
 }
 
+/// Directory whose JSONL files are loaded. The parent of a bare file name is an
+/// empty path, which cannot be scanned.
+pub(super) fn scan_directory(write_path: &Path) -> PathBuf {
+    write_path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .unwrap_or_else(|| Path::new("."))
+        .to_path_buf()
+}
+
+/// Accounts for a record this process appended and already holds in memory, so
+/// the next refresh does not parse every file again. Any other change to the
+/// file leaves the signature stale, and the refresh reloads.
+pub(super) async fn record_own_append(
+    signature: &mut Vec<JsonlFileSignature>,
+    write_path: &Path,
+    appended_bytes: u64,
+) -> anyhow::Result<()> {
+    let metadata = fs::metadata(write_path).await?;
+    let known = signature
+        .iter()
+        .position(|file| file.path.file_name() == write_path.file_name());
+    let previous_len = known.map_or(0, |index| signature[index].len);
+    if metadata.len() != previous_len + appended_bytes {
+        return Ok(());
+    }
+    let modified = metadata.modified().ok();
+    if let Some(index) = known {
+        signature[index].len = metadata.len();
+        signature[index].modified = modified;
+    } else if let Some(name) = write_path.file_name() {
+        signature.push(JsonlFileSignature {
+            path: scan_directory(write_path).join(name),
+            len: metadata.len(),
+            modified,
+        });
+        signature.sort_by(|left, right| left.path.cmp(&right.path));
+    }
+    Ok(())
+}
+
 pub(super) async fn load_runs_from_signature(
     signature: &[JsonlFileSignature],
 ) -> anyhow::Result<Vec<ComparisonRun>> {

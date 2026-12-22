@@ -28,12 +28,13 @@ impl RunWriter {
     }
 
     pub async fn append(&self, run: &ComparisonRun) -> anyhow::Result<u64> {
-        let line = serde_json::to_string(run)?;
-        let bytes_written = line.len() as u64 + 1;
+        let mut line = serde_json::to_vec(run)?;
+        line.push(b'\n');
         let mut file = self.file.lock().await;
-        file.write_all(line.as_bytes()).await?;
-        file.write_all(b"\n").await?;
-        Ok(bytes_written)
+        // One write per record: a newline left in the buffer lets another process
+        // appending to the same file continue this line, which loses both runs.
+        file.write_all(&line).await?;
+        Ok(line.len() as u64)
     }
 
     pub async fn flush(&self) -> anyhow::Result<()> {
