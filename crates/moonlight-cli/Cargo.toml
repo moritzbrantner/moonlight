@@ -37,7 +37,7 @@ libc = "0.2"
 windows-sys = { version = "0.101.0", features = ["Win32_Foundation", "Win32_Security", "Win32_System_JobObjects", "Win32_System_Diagnostics_ToolHelp", "Win32_System_Threading"] }
 
 [dev-dependencies]
-jsonschema = { version = "=0.58.6", default-features = false }
+jsonschema = { version = "=0.67.0", default-features = false }
 assert_cmd = "=2.2.2"
 assert_fs = "=1.1.4"
 criterion = { version = "=0.8.2", features = ["html_reports"] }
