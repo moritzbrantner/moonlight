@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-21T22:41:29.018Z",
+  "updated_at": "2026-12-22T20:12:11.432Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -2839,6 +2839,49 @@
         "case_p95_reduction_percent": 77.39491979736816,
         "target_p50_reduction_percent": 75.14048843485698,
         "target_p95_reduction_percent": 77.39491979736816
+      }
+    },
+    {
+      "commit": "91f9c0513d3afd5800304fb737c521fdd2b1618f",
+      "timestamp": "2026-12-22T20:09:05Z",
+      "generated_at": "2026-12-22T20:10:10.154286+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "91f9c0513d3afd5800304fb737c521fdd2b1618f"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 317.22089349999294,
+        "suite_p95_ms": 321.7921707999835,
+        "case_p50_ms": 12.688835739999718,
+        "case_p95_ms": 12.871686831999341,
+        "target_p50_ms": 6.344417869999859,
+        "target_p95_ms": 6.4358434159996705,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 67.8121429999976,
+        "suite_p95_ms": 69.47664904999868,
+        "case_p50_ms": 2.712485719999904,
+        "case_p95_ms": 2.7790659619999474,
+        "target_p50_ms": 1.356242859999952,
+        "target_p95_ms": 1.3895329809999737,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.623052771901,
+        "case_p95_reduction_percent": 78.40946568796936,
+        "target_p50_reduction_percent": 78.623052771901,
+        "target_p95_reduction_percent": 78.40946568796936
       }
     }
   ]
