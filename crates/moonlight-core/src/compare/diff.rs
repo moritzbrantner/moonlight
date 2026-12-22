@@ -307,7 +307,9 @@ fn diff_json(
     inherited_redaction: bool,
     diffs: &mut Vec<PairDiff>,
 ) {
-    if path_is_ignored(path, config) {
+    // Equal subtrees cannot contain a diff. Skipping them avoids building and
+    // matching a path for every node below.
+    if primary == other || path_is_ignored(path, config) {
         return;
     }
 
