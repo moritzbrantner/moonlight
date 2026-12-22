@@ -1,5 +1,5 @@
 use super::test_support::{
-    fetch_runs, spawn_proxy, spawn_target, spawn_target_with_delay,
+    fetch_runs, spawn_proxy, spawn_redirecting_target, spawn_target, spawn_target_with_delay,
     spawn_target_with_session_headers, spawn_target_with_status_and_delay, spawn_uri_target,
     test_config, wait_for_run,
 };
@@ -642,4 +642,29 @@ async fn body_failures_preserve_repeated_header_comparison_evidence() {
             detail.comparison.raw_candidate_diffs
         );
     }
+}
+
+#[tokio::test]
+async fn target_redirects_are_compared_and_returned_instead_of_followed() {
+    let primary = spawn_redirecting_target("/old-home").await;
+    let candidate = spawn_redirecting_target("/new-home").await;
+    let dir = tempdir().unwrap();
+    let config = test_config(primary, candidate, &dir, ResponseTiming::WaitAll);
+    let proxy_addr = spawn_proxy(config).await;
+    let client = reqwest::Client::builder()
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .unwrap();
+
+    let response = client
+        .get(format!("http://{proxy_addr}/start"))
+        .send()
+        .await
+        .unwrap();
+    assert_eq!(response.status(), StatusCode::SEE_OTHER);
+    assert_eq!(response.headers()[header::LOCATION], "/old-home");
+
+    let run = wait_for_run(&client, proxy_addr).await;
+    assert_eq!(run.primary_status, Some(303));
+    assert_eq!(run.classification, Classification::SuspiciousDifference);
 }
