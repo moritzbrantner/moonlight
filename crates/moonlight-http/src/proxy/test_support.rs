@@ -71,6 +71,28 @@ pub(super) async fn spawn_target_with_status_and_delay(
     addr
 }
 
+/// Answers `/start` with a redirect and every other path with the same page.
+pub(super) async fn spawn_redirecting_target(location: &'static str) -> SocketAddr {
+    async fn handler(
+        State(location): State<&'static str>,
+        OriginalUri(uri): OriginalUri,
+    ) -> axum::response::Response {
+        if uri.path() == "/start" {
+            (StatusCode::SEE_OTHER, [(header::LOCATION, location)]).into_response()
+        } else {
+            "home".into_response()
+        }
+    }
+
+    let app = Router::new().fallback(any(handler)).with_state(location);
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let addr = listener.local_addr().unwrap();
+    tokio::spawn(async move {
+        axum::serve(listener, app).await.unwrap();
+    });
+    addr
+}
+
 pub(super) async fn spawn_uri_target() -> SocketAddr {
     async fn handler(OriginalUri(uri): OriginalUri) -> impl IntoResponse {
         uri.path_and_query()
