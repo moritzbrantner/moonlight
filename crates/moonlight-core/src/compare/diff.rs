@@ -1,5 +1,6 @@
 use crate::{target::CapturedTarget, DiffEntry, DiffKind};
 use serde_json::Value;
+use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
 use super::{json_path, CompareConfig};
@@ -183,7 +184,11 @@ fn semantic_header_value(target: &CapturedTarget, key: &str) -> Option<String> {
         .transport_headers
         .get_all(key)
         .iter()
-        .map(|value| value.to_str().unwrap_or("[non-utf8]").to_string())
+        .map(|value| match value.to_str() {
+            Ok(text) => text.to_string(),
+            // Keep distinct values distinct.
+            Err(_) => format!("[non-utf8] {}", hex::encode(value.as_bytes())),
+        })
         .collect::<Vec<_>>();
     if !raw_values.is_empty() {
         return Some(
@@ -220,8 +225,8 @@ fn diff_bodies(
             );
         }
         _ => {
-            let primary_text = normalize_text(&primary.body_bytes);
-            let other_text = normalize_text(&other.body_bytes);
+            let primary_text = comparable_text(&primary.body_bytes);
+            let other_text = comparable_text(&other.body_bytes);
             if primary_text != other_text {
                 let semantic_primary = Some(primary_text);
                 let semantic_other = Some(other_text);
@@ -255,8 +260,8 @@ fn diff_stderr(
         return;
     }
 
-    let primary_text = normalize_text(&primary.stderr_bytes);
-    let other_text = normalize_text(&other.stderr_bytes);
+    let primary_text = comparable_text(&primary.stderr_bytes);
+    let other_text = comparable_text(&other.stderr_bytes);
     if primary_text != other_text {
         let semantic_primary = Some(primary_text);
         let semantic_other = Some(other_text);
@@ -522,6 +527,24 @@ fn path_is_redacted(path: &str, config: &CompareConfig) -> bool {
 
 fn json_preview(value: &Value) -> String {
     serde_json::to_string(value).unwrap_or_else(|_| "<json>".to_string())
+}
+
+/// Text used to compare one captured stream.
+///
+/// Decoding replaces every invalid byte with the same character, so output that
+/// is not UTF-8 also carries a digest of its normalized bytes.
+fn comparable_text(body: &[u8]) -> String {
+    let text = normalize_text(body);
+    if std::str::from_utf8(body).is_ok() {
+        return text;
+    }
+    let normalized = body
+        .split(|byte| *byte == b'\n')
+        .map(<[u8]>::trim_ascii_end)
+        .collect::<Vec<_>>()
+        .join(&b'\n');
+    let digest = hex::encode(Sha256::digest(normalized.trim_ascii()));
+    format!("{text}\n[not UTF-8, sha256 {digest}]")
 }
 
 fn normalize_text(body: &[u8]) -> String {
