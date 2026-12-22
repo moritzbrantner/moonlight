@@ -11,7 +11,7 @@ use moonlight_core::{
     storage::{Storage, StorageOptions},
     Classification, ComparisonRun, MetricsClassificationCounts, MetricsSnapshot,
 };
-use reqwest::Client;
+use reqwest::{redirect::Policy, Client};
 use std::sync::{
     atomic::{AtomicU64, Ordering},
     Arc,
@@ -134,7 +134,8 @@ pub async fn build_state(config: AppConfig) -> anyhow::Result<Arc<AppState>> {
     let review_store = ReviewStore::load(config.review_state_path.clone()).await?;
     Ok(Arc::new(AppState {
         config,
-        client: Client::new(),
+        // A target's redirect is behavior to compare and to hand to the caller.
+        client: Client::builder().redirect(Policy::none()).build()?,
         storage,
         review_store,
         metrics: AppMetrics::default(),

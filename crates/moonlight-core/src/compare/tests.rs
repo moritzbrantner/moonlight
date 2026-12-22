@@ -641,3 +641,63 @@ fn redacted_subtrees_do_not_expose_descendant_keys_in_diff_evidence() {
             .all(|diff| diff.path == "$.secret"));
     }
 }
+
+fn binary_target(body: &[u8], stderr: &[u8]) -> CapturedTarget {
+    let mut target = target(200, &[], "");
+    target.observation.body = capture_body(body, 1024);
+    target.observation.stderr = Some(capture_body(stderr, 1024));
+    target.body_bytes = Bytes::copy_from_slice(body);
+    target.stderr_bytes = Bytes::copy_from_slice(stderr);
+    target
+}
+
+#[test]
+fn different_non_utf8_output_is_not_a_match() {
+    // Both bytes decode to U+FFFD, so the decoded texts are equal.
+    let primary = binary_target(b"\x89PNG\xfe", b"\xfe");
+    let candidate = binary_target(b"\x89PNG\xff", b"\xff");
+    let result = compare_targets(&primary, &candidate, None, &config());
+
+    assert_eq!(result.classification, Classification::SuspiciousDifference);
+    let kinds: Vec<_> = result
+        .raw_candidate_diffs
+        .iter()
+        .map(|diff| diff.kind.clone())
+        .collect();
+    assert_eq!(kinds, [DiffKind::Body, DiffKind::Stderr]);
+    let body = &result.raw_candidate_diffs[0];
+    assert_ne!(body.primary, body.candidate);
+
+    // Line-ending and trailing-space tolerance also holds for such output.
+    let crlf = binary_target(b"caf\xe9  \r\nend\r\n", b"");
+    let lf = binary_target(b"caf\xe9\nend\n", b"");
+    let result = compare_targets(&crlf, &lf, None, &config());
+    assert_eq!(result.classification, Classification::Match);
+}
+
+#[test]
+fn different_non_ascii_header_values_are_not_a_match() {
+    let mut primary = target(200, &[("x-city", "[non-utf8]")], "ok");
+    let mut candidate = primary.clone();
+    for (target, value) in [
+        (&mut primary, "K\u{f6}ln"),
+        (&mut candidate, "M\u{fc}nchen"),
+    ] {
+        target.transport_headers.insert(
+            "x-city",
+            http::HeaderValue::from_bytes(value.as_bytes()).unwrap(),
+        );
+    }
+    let result = compare_targets(&primary, &candidate, None, &config());
+    assert_eq!(result.classification, Classification::SuspiciousDifference);
+    let same = compare_targets(&primary, &primary.clone(), None, &config());
+    assert_eq!(same.classification, Classification::Match);
+}
+
+#[test]
+fn neighboring_json_numbers_are_not_a_match() {
+    let primary = target(200, &[], r#"{"x":985.6906946328695}"#);
+    let candidate = target(200, &[], r#"{"x":985.6906946328696}"#);
+    let result = compare_targets(&primary, &candidate, None, &config());
+    assert_eq!(result.classification, Classification::SuspiciousDifference);
+}
