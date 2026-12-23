@@ -101,7 +101,7 @@ bun install
 bun run dev
 ```
 
-Open `http://127.0.0.1:5173`.
+Open `http://127.0.0.1:5173`. Set `MOONLIGHT_BACKEND_URL` when the backend does not listen on `http://127.0.0.1:8080`.
 
 Run the UI component test suite:
 
