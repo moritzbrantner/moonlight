@@ -41,15 +41,12 @@ bun run tdd:check
 
 Coding agents should follow `AGENTS.md`.
 
-Final agent handoff requires:
-
-```sh
-bun run agent:check
-```
+Final agent handoff requires green CI. `bun run agent:check` runs nearly the same
+checks locally when CI is not available.
 
 ## Local Checks
 
-Run these before opening a pull request:
+CI runs these on every pull request. Locally, run the ones your change affects:
 
 ```sh
 cargo fmt --all -- --check
