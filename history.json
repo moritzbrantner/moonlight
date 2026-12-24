@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-24T10:55:17.206Z",
+  "updated_at": "2026-12-24T17:14:52.128Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3183,6 +3183,49 @@
         "case_p95_reduction_percent": 79.18162263824178,
         "target_p50_reduction_percent": 78.1288970425718,
         "target_p95_reduction_percent": 79.18162263824178
+      }
+    },
+    {
+      "commit": "20ac92133fa41ba92463da61a3454e8858d04570",
+      "timestamp": "2026-12-24T17:11:02Z",
+      "generated_at": "2026-12-24T17:12:46.640763+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "20ac92133fa41ba92463da61a3454e8858d04570"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 323.6736324999896,
+        "suite_p95_ms": 329.43643664999485,
+        "case_p50_ms": 12.946945299999584,
+        "case_p95_ms": 13.177457465999794,
+        "target_p50_ms": 6.473472649999792,
+        "target_p95_ms": 6.588728732999897,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 70.29199549999987,
+        "suite_p95_ms": 71.35960194999313,
+        "case_p50_ms": 2.811679819999995,
+        "case_p95_ms": 2.8543840779997254,
+        "target_p50_ms": 1.4058399099999974,
+        "target_p95_ms": 1.4271920389998627,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.28306403673395,
+        "case_p95_reduction_percent": 78.33888604562338,
+        "target_p50_reduction_percent": 78.28306403673395,
+        "target_p95_reduction_percent": 78.33888604562338
       }
     }
   ]
