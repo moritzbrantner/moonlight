@@ -46,8 +46,10 @@ During development:
 
 Before handoff:
 
-- `bun run tdd:check`
-- `bun run agent:check`
+- `cargo fmt --all -- --check` and the slices you changed
+- `bun run test:agent-pages` when the agent pages change: CI does not run it
+
+Then push. CI is the full gate and runs the rest of `bun run agent:check`.
 
 When branch or patch comparison is useful:
 
@@ -60,7 +62,7 @@ An agent is done only when:
 
 - acceptance criteria are satisfied
 - behavior tests exist or were deliberately deemed unnecessary
-- `bun run agent:check` passes
+- CI is green (`merge-ready`)
 - Moonlight eval passes when applicable
 - cross-repository output remains compatible with the `agent-contracts` version it claims to emit
 - PR description includes verification evidence
