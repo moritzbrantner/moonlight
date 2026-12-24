@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-24T08:17:25.238Z",
+  "updated_at": "2026-12-24T10:55:17.206Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3140,6 +3140,49 @@
         "case_p95_reduction_percent": 77.4619532099299,
         "target_p50_reduction_percent": 78.05119277559851,
         "target_p95_reduction_percent": 77.4619532099299
+      }
+    },
+    {
+      "commit": "56eaadc7dc7ed2c1f4a8f1f5dceb1b6e61729b35",
+      "timestamp": "2026-12-24T10:52:37Z",
+      "generated_at": "2026-12-24T10:53:24.248908+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "56eaadc7dc7ed2c1f4a8f1f5dceb1b6e61729b35"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 307.220951000005,
+        "suite_p95_ms": 341.8022260500038,
+        "case_p50_ms": 12.2888380400002,
+        "case_p95_ms": 13.672089042000152,
+        "target_p50_ms": 6.1444190200001,
+        "target_p95_ms": 6.836044521000076,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 67.19261050000114,
+        "suite_p95_ms": 71.15767724997966,
+        "case_p50_ms": 2.6877044200000455,
+        "case_p95_ms": 2.8463070899991862,
+        "target_p50_ms": 1.3438522100000228,
+        "target_p95_ms": 1.4231535449995931,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.1288970425718,
+        "case_p95_reduction_percent": 79.18162263824178,
+        "target_p50_reduction_percent": 78.1288970425718,
+        "target_p95_reduction_percent": 79.18162263824178
       }
     }
   ]
