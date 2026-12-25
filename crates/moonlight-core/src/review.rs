@@ -14,41 +14,6 @@ pub enum ReviewStatus {
     Fixed,
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use tempfile::tempdir;
-
-    #[tokio::test]
-    async fn review_store_persists_and_filters_review_state() {
-        let dir = tempdir().unwrap();
-        let path = dir.path().join("review-state.json");
-        let store = ReviewStore::load(path.clone()).await.unwrap();
-        let run_id = Uuid::new_v4();
-
-        let saved = store
-            .put(
-                run_id,
-                ReviewUpdate {
-                    status: ReviewStatus::Ignored,
-                    note: Some("known noise".to_string()),
-                    tags: Some(vec!["noise".to_string()]),
-                },
-            )
-            .await
-            .unwrap();
-
-        assert_eq!(saved.status, ReviewStatus::Ignored);
-        let reloaded = ReviewStore::load(path).await.unwrap();
-        assert_eq!(
-            reloaded.get(run_id).await.note.as_deref(),
-            Some("known noise")
-        );
-        assert_eq!(reloaded.list(Some(ReviewStatus::Ignored)).await.len(), 1);
-        assert!(reloaded.list(Some(ReviewStatus::Fixed)).await.is_empty());
-    }
-}
-
 impl std::str::FromStr for ReviewStatus {
     type Err = anyhow::Error;
 
@@ -170,5 +135,40 @@ impl ReviewStore {
         let content = serde_json::to_string_pretty(states)?;
         tokio::fs::write(&self.path, format!("{content}\n")).await?;
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use tempfile::tempdir;
+
+    #[tokio::test]
+    async fn review_store_persists_and_filters_review_state() {
+        let dir = tempdir().unwrap();
+        let path = dir.path().join("review-state.json");
+        let store = ReviewStore::load(path.clone()).await.unwrap();
+        let run_id = Uuid::new_v4();
+
+        let saved = store
+            .put(
+                run_id,
+                ReviewUpdate {
+                    status: ReviewStatus::Ignored,
+                    note: Some("known noise".to_string()),
+                    tags: Some(vec!["noise".to_string()]),
+                },
+            )
+            .await
+            .unwrap();
+
+        assert_eq!(saved.status, ReviewStatus::Ignored);
+        let reloaded = ReviewStore::load(path).await.unwrap();
+        assert_eq!(
+            reloaded.get(run_id).await.note.as_deref(),
+            Some("known noise")
+        );
+        assert_eq!(reloaded.list(Some(ReviewStatus::Ignored)).await.len(), 1);
+        assert!(reloaded.list(Some(ReviewStatus::Fixed)).await.is_empty());
     }
 }
