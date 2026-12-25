@@ -7,7 +7,7 @@ describe("ConfigPanel", () => {
   it("renders configured targets and redaction settings", () => {
     render(<ConfigPanel config={configFixture} />);
 
-    expect(screen.getByRole("heading", { name: "Config" })).toBeInTheDocument();
+    expect(screen.getByText("Proxy settings")).toBeInTheDocument();
     expect(screen.getByText(configFixture.primary_url)).toBeInTheDocument();
     expect(screen.getByText(configFixture.candidate_url)).toBeInTheDocument();
     expect(screen.getByText(configFixture.secondary_url)).toBeInTheDocument();
@@ -18,6 +18,6 @@ describe("ConfigPanel", () => {
   it("renders unavailable state without config", () => {
     render(<ConfigPanel config={null} />);
 
-    expect(screen.getByText("Unavailable")).toBeInTheDocument();
+    expect(screen.getByText("The settings could not be loaded.")).toBeInTheDocument();
   });
 });

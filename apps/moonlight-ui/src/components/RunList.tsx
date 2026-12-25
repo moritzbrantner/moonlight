@@ -1,106 +1,134 @@
-import { useState } from "react";
 import type { RunFilters } from "../api";
 import type { ComparisonRunListItem } from "../types";
-import { labelFor, runTitle } from "../utils/run";
+import { ADAPTER_LABEL, rowSummary, runTitle } from "../utils/run";
+import { VERDICTS, VERDICT_TEXT } from "../utils/verdict";
+import { VerdictPill } from "./VerdictPill";
 
 type RunListProps = {
   runs: ComparisonRunListItem[];
   runTotal?: number;
   selectedId: string | null;
-  onFiltersChange?: (filters: RunFilters) => void;
+  filters?: RunFilters;
+  loading?: boolean;
+  /** `typing` is set while a text field changes, so the caller can skip a history entry. */
+  onFiltersChange?: (filters: RunFilters, typing?: boolean) => void;
   onLoadMore?: () => void;
   onSelect: (id: string) => void;
 };
 
-export function RunList({ runs, runTotal = runs.length, selectedId, onFiltersChange = () => {}, onLoadMore = () => {}, onSelect }: RunListProps) {
-  const [query, setQuery] = useState("");
-  const [classification, setClassification] = useState<RunFilters["classification"]>("");
-  const [adapter, setAdapter] = useState<RunFilters["adapter"]>("");
-  const [status, setStatus] = useState("");
+export function runRowId(id: string) {
+  return `run-row-${id}`;
+}
 
-  function applyFilters(next: Partial<RunFilters>) {
-    const merged = {
-      classification,
-      adapter,
-      q: query,
-      status,
-      limit: 25,
-      ...next
-    };
-    onFiltersChange(merged);
-  }
+export function RunList({
+  runs,
+  runTotal = runs.length,
+  selectedId,
+  filters = {},
+  loading = false,
+  onFiltersChange = () => {},
+  onLoadMore = () => {},
+  onSelect
+}: RunListProps) {
+  const filtered = Boolean(
+    filters.classification || filters.adapter || filters.q?.trim() || filters.status
+  );
 
   return (
-    <section className="request-list" aria-label="Run history">
+    <section className="request-list" aria-label="Comparisons">
       <div className="section-heading">
-        <h2>Runs</h2>
-        <span><strong>{runs.length}</strong> / {runTotal}</span>
+        <h2>Comparisons</h2>
+        <span role="status">
+          {runs.length === runTotal ? `${runTotal} shown` : `${runs.length} of ${runTotal} shown`}
+        </span>
       </div>
       <div className="run-filters">
         <input
-          aria-label="Search runs"
-          placeholder="Search"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            applyFilters({ q: event.target.value });
-          }}
+          type="search"
+          aria-label="Search comparisons"
+          placeholder="Search path or command"
+          value={filters.q ?? ""}
+          onChange={(event) => onFiltersChange({ ...filters, q: event.target.value }, true)}
         />
         <select
-          aria-label="Filter by classification"
-          value={classification}
-          onChange={(event) => {
-            const value = event.target.value as RunFilters["classification"];
-            setClassification(value);
-            applyFilters({ classification: value });
-          }}
+          aria-label="Filter by verdict"
+          value={filters.classification ?? ""}
+          onChange={(event) =>
+            onFiltersChange({
+              ...filters,
+              classification: event.target.value as RunFilters["classification"]
+            })
+          }
         >
-          <option value="">All results</option>
-          <option value="match">Match</option>
-          <option value="suspicious_difference">Suspicious diff</option>
-          <option value="reference_noise">Noise</option>
-          <option value="suspicious_with_noise">Mixed</option>
-          <option value="target_error">Errors</option>
+          <option value="">All verdicts</option>
+          {VERDICTS.map((verdict) => (
+            <option key={verdict} value={verdict}>
+              {VERDICT_TEXT[verdict].label}
+            </option>
+          ))}
         </select>
         <select
-          aria-label="Filter by adapter"
-          value={adapter}
-          onChange={(event) => {
-            const value = event.target.value as RunFilters["adapter"];
-            setAdapter(value);
-            applyFilters({ adapter: value });
-          }}
+          aria-label="Filter by type"
+          value={filters.adapter ?? ""}
+          onChange={(event) =>
+            onFiltersChange({ ...filters, adapter: event.target.value as RunFilters["adapter"] })
+          }
         >
-          <option value="">All adapters</option>
-          <option value="http">HTTP</option>
-          <option value="cli">CLI</option>
-          <option value="project">Project</option>
+          <option value="">All types</option>
+          <option value="http">HTTP requests</option>
+          <option value="cli">Commands</option>
+          <option value="project">Project checks</option>
         </select>
         <input
-          aria-label="Filter by status"
+          aria-label="Filter by status or exit code"
           inputMode="numeric"
-          placeholder="Status"
-          value={status}
-          onChange={(event) => {
-            setStatus(event.target.value);
-            applyFilters({ status: event.target.value });
-          }}
+          placeholder="Status or exit code"
+          value={filters.status ?? ""}
+          onChange={(event) =>
+            onFiltersChange({ ...filters, status: event.target.value.replace(/\D/g, "") }, true)
+          }
         />
       </div>
       <div className="list-scroll">
-        {runs.map((run) => (
-          <button
-            key={run.id}
-            className={`request-row ${run.id === selectedId ? "selected" : ""}`}
-            onClick={() => onSelect(run.id)}
-          >
-            <span className="method">{run.adapter.toUpperCase()}</span>
-            <span className="path">{runTitle(run.input)}</span>
-            <span className={`pill ${run.classification}`}>{labelFor(run.classification)}</span>
-            <span className="status">{run.primary_status ?? "ERR"} / {run.candidate_status ?? "ERR"}</span>
-          </button>
-        ))}
-        {runs.length === 0 && <p className="empty">No runs recorded yet.</p>}
+        {runs.length > 0 && (
+          <ul>
+            {runs.map((run) => (
+              <li key={run.id}>
+                <button
+                  id={runRowId(run.id)}
+                  className={`request-row ${run.id === selectedId ? "selected" : ""}`}
+                  aria-current={run.id === selectedId ? "true" : undefined}
+                  onClick={() => onSelect(run.id)}
+                >
+                  <span className="method">{ADAPTER_LABEL[run.adapter]}</span>
+                  <span className="path">{runTitle(run.input)}</span>
+                  <VerdictPill verdict={run.classification} />
+                  <span className="status">{rowSummary(run)}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {runs.length === 0 && loading && <p className="empty">Loading comparisons…</p>}
+        {runs.length === 0 && !loading && filtered && (
+          <div className="empty">
+            <p>No comparison matches these filters.</p>
+            <button className="small-button" onClick={() => onFiltersChange({})}>
+              Reset filters
+            </button>
+          </div>
+        )}
+        {runs.length === 0 && !loading && !filtered && (
+          <div className="empty">
+            <p>
+              No comparisons recorded yet. Send a request through the Moonlight proxy and it appears
+              here.
+            </p>
+            <a href="https://github.com/moritzbrantner/moonlight/blob/main/docs/moonlight/README.md#run-locally">
+              How to run a comparison
+            </a>
+          </div>
+        )}
         {runs.length < runTotal && (
           <button className="load-more" onClick={onLoadMore}>
             Load more

@@ -1,11 +1,16 @@
-import { cliBenchmark, type CliToolComparison, type HttpBenchmarkTarget, httpBenchmark } from "../benchmarkData";
+import {
+  cliBenchmark,
+  type CliToolComparison,
+  type HttpBenchmarkTarget,
+  httpBenchmark
+} from "../benchmarkData";
 import { demoConfig, demoRunList, demoRuns, demoStats } from "../demoData";
 import type { TargetObservation } from "../types";
 
 export const configFixture = demoConfig;
 export const runFixture = demoRuns[0];
-export const noiseRunFixture = demoRuns[1];
-export const cliRunFixture = demoRuns[2];
+export const noiseRunFixture = demoRuns[2];
+export const cliRunFixture = demoRuns[4];
 export const runListFixture = demoRunList;
 export const statsFixture = demoStats;
 export const httpBenchmarkTargetFixture: HttpBenchmarkTarget = httpBenchmark.targets.moonlight;

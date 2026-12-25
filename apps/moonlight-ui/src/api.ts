@@ -9,6 +9,7 @@ import type {
   StatsSummary
 } from "./types";
 import { demoConfig, demoRunList, demoReviewStates, demoRuns, demoStats } from "./demoData";
+import { runTitle } from "./utils/run";
 
 const API_BASE = import.meta.env.VITE_MOONLIGHT_API_URL ?? "";
 const ADMIN_TOKEN = import.meta.env.VITE_MOONLIGHT_ADMIN_TOKEN;
@@ -68,13 +69,18 @@ function filterDemoRuns(filters: RunFilters = {}): RunPage {
     if (filters.adapter && run.adapter !== filters.adapter) return false;
     if (filters.status?.trim()) {
       const status = Number(filters.status);
-      if ([run.primary_status, run.candidate_status, run.secondary_status].every((value) => value !== status)) {
+      if (
+        [run.primary_status, run.candidate_status, run.secondary_status].every(
+          (value) => value !== status
+        )
+      ) {
         return false;
       }
     }
     if (filters.q?.trim()) {
       const query = filters.q.trim().toLowerCase();
-      if (!JSON.stringify(run.input).toLowerCase().includes(query)) return false;
+      const text = [run.id, run.adapter, runTitle(run.input), ...Object.values(run.input)];
+      if (!text.join(" ").toLowerCase().includes(query)) return false;
     }
     return true;
   });
@@ -90,8 +96,9 @@ function filterDemoRuns(filters: RunFilters = {}): RunPage {
 }
 
 export const api = {
-  config: () => usesDemoData ? Promise.resolve(demoConfig) : getJson<AppConfig>("/api/config"),
-  runs: (filters?: RunFilters) => usesDemoData ? Promise.resolve(filterDemoRuns(filters)) : getJson<RunPage>(runsPath(filters)),
+  config: () => (usesDemoData ? Promise.resolve(demoConfig) : getJson<AppConfig>("/api/config")),
+  runs: (filters?: RunFilters) =>
+    usesDemoData ? Promise.resolve(filterDemoRuns(filters)) : getJson<RunPage>(runsPath(filters)),
   run: (id: string) => {
     if (usesDemoData) {
       const run = demoRuns.find((candidate) => candidate.id === id);
@@ -99,30 +106,34 @@ export const api = {
     }
     return getJson<ComparisonRun>(`/api/runs/${id}`);
   },
-  stats: () => usesDemoData ? Promise.resolve(demoStats) : getJson<StatsSummary>("/api/stats"),
+  stats: () => (usesDemoData ? Promise.resolve(demoStats) : getJson<StatsSummary>("/api/stats")),
   review: (id: string) => {
     if (usesDemoData) {
-      return Promise.resolve(demoReviewStates[id] ?? {
-        run_id: id,
-        status: "new" as const,
-        note: null,
-        tags: [],
-        updated_at: new Date().toISOString()
-      });
+      return Promise.resolve(
+        demoReviewStates[id] ?? {
+          run_id: id,
+          status: "new" as const,
+          note: null,
+          tags: [],
+          updated_at: new Date().toISOString()
+        }
+      );
     }
     return getJson<RunReviewState>(`/api/runs/${id}/review`);
   },
   updateReview: (id: string, update: ReviewUpdate) => {
     if (usesDemoData) {
-      return Promise.resolve({
+      demoReviewStates[id] = {
         run_id: id,
         status: update.status,
         note: update.note ?? null,
         tags: update.tags ?? [],
         updated_at: new Date().toISOString()
-      });
+      };
+      return Promise.resolve(demoReviewStates[id]);
     }
     return putJson<RunReviewState>(`/api/runs/${id}/review`, update);
   },
-  reportUrl: (id: string, format: "markdown" | "json") => `${API_BASE}/api/runs/${id}/report?format=${format}`
+  reportUrl: (id: string, format: "markdown" | "json") =>
+    `${API_BASE}/api/runs/${id}/report?format=${format}`
 };

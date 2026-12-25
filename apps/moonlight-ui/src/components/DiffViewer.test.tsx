@@ -1,31 +1,37 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import type { DiffEntry } from "../types";
+import { demoRuns } from "../demoData";
 import { runFixture } from "../test/fixtures";
+import { differencesOf } from "../utils/run";
 import { DiffViewer } from "./DiffViewer";
 
 describe("DiffViewer", () => {
   it("renders count and empty state", () => {
-    render(<DiffViewer title="Raw candidate diff" diffs={[]} />);
+    render(<DiffViewer differences={[]} hasSecondary />);
 
-    expect(screen.getByRole("heading", { name: "Raw candidate diff" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What differs" })).toBeInTheDocument();
     expect(screen.getByText("0")).toBeInTheDocument();
-    expect(screen.getByText("No entries.")).toBeInTheDocument();
+    expect(screen.getByText("Nothing differs.")).toBeInTheDocument();
   });
 
-  it("renders diff fields and replaces missing values with dashes", () => {
-    const diff: DiffEntry = {
-      ...runFixture.comparison.raw_candidate_diffs[0],
-      candidate: null,
-      secondary: null
-    };
+  it("shows the value of every side and says why it is real or noise", () => {
+    const noisyRun = demoRuns.find((run) => run.id === "demo-noisy-regression")!;
+    render(<DiffViewer differences={differencesOf(noisyRun)} hasSecondary />);
 
-    render(<DiffViewer title="Noise-filtered diff" diffs={[diff]} />);
+    const [real, noise] = screen.getAllByRole("listitem");
+    expect(within(real).getByText("Real difference")).toBeInTheDocument();
+    expect(within(real).getByText("$.total")).toBeInTheDocument();
+    expect(within(real).getAllByText("42")).toHaveLength(2);
+    expect(within(real).getByText("99")).toBeInTheDocument();
+    expect(within(noise).getByText("Noise")).toBeInTheDocument();
+    expect(within(noise).getByText(/The references disagree here/)).toBeInTheDocument();
+  });
 
-    expect(screen.getByText("body")).toBeInTheDocument();
-    expect(screen.getByText("$.value")).toBeInTheDocument();
-    expect(screen.getByText("P: 42")).toBeInTheDocument();
-    expect(screen.getByText("C: -")).toBeInTheDocument();
-    expect(screen.getByText("S: -")).toBeInTheDocument();
+  it("names missing values and leaves out a second reference that was not used", () => {
+    const [difference] = differencesOf(runFixture);
+    render(<DiffViewer differences={[{ ...difference, candidate: null }]} hasSecondary={false} />);
+
+    expect(screen.getByText("Not present")).toBeInTheDocument();
+    expect(screen.queryByText("Second reference")).not.toBeInTheDocument();
   });
 });

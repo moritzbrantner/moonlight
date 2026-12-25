@@ -4,14 +4,22 @@ type MetricProps = {
   label: string;
   value: ReactNode;
   icon: ReactNode;
+  hint: string;
+  tone?: string;
+  selected: boolean;
+  onSelect: () => void;
 };
 
-export function Metric({ label, value, icon }: MetricProps) {
+/** A counter that filters the list to the comparisons it counts. */
+export function Metric({ label, value, icon, hint, tone = "", selected, onSelect }: MetricProps) {
   return (
-    <div className="metric">
-      <div className="metric-icon">{icon}</div>
-      <span>{label}</span>
+    <button className={`metric ${tone}`} aria-pressed={selected} onClick={onSelect}>
+      <span className="metric__label">
+        {icon}
+        {label}
+      </span>
       <strong>{value}</strong>
-    </div>
+      <span className="metric__hint">{hint}</span>
+    </button>
   );
 }

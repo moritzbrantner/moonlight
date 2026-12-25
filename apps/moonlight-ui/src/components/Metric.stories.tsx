@@ -12,8 +12,15 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   args: {
-    label: "Total",
+    label: "All",
     value: 42,
-    icon: <Activity size={18} />
+    hint: "Every comparison",
+    icon: <Activity size={16} aria-hidden="true" />,
+    selected: false,
+    onSelect: () => undefined
   }
+};
+
+export const Selected: Story = {
+  args: { ...Default.args, selected: true }
 };
