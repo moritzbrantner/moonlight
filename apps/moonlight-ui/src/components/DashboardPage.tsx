@@ -1,21 +1,38 @@
-import { Activity, AlertTriangle, CheckCircle2, Clock } from "lucide-react";
+import { useEffect, useRef } from "react";
 import type { RunFilters } from "../api";
 import { usesDemoData } from "../api";
-import type { AppConfig, ComparisonRun, ComparisonRunListItem, RunReviewState, StatsSummary } from "../types";
+import type {
+  AppConfig,
+  ComparisonRun,
+  ComparisonRunListItem,
+  RunReviewState,
+  StatsSummary
+} from "../types";
 import { ConfigPanel } from "./ConfigPanel";
-import { LatencyPanel } from "./LatencyPanel";
-import { Metric } from "./Metric";
+import { DemoIntro } from "./DemoIntro";
+import type { ReviewChange } from "./ReviewPanel";
 import { RunDetail } from "./RunDetail";
-import { RunList } from "./RunList";
+import { RunList, runRowId } from "./RunList";
+import { Summary } from "./Summary";
+
+/** Below this width the list and the opened comparison take turns. Same value in responsive.css. */
+const NARROW = "(max-width: 1100px)";
 
 type DashboardPageProps = {
   config: AppConfig | null;
   error: string | null;
+  runError?: string | null;
   loading: boolean;
-  onFiltersChange?: (filters: RunFilters) => void;
+  filters?: RunFilters;
+  /** The comparison the visitor opened, as opposed to the one shown by default. */
+  openId?: string | null;
+  onCloseRun?: () => void;
+  onFiltersChange?: (filters: RunFilters, typing?: boolean) => void;
   onLoadMoreRuns?: () => void;
+  onRetry?: () => void;
   onSelectRun: (id: string) => void;
-  onUpdateReview?: (update: { status: RunReviewState["status"]; note?: string | null; tags?: string[] }) => void;
+  onShowOverview?: () => void;
+  onUpdateReview?: (update: ReviewChange) => void;
   review?: RunReviewState | null;
   runs: ComparisonRunListItem[];
   runTotal?: number;
@@ -28,10 +45,16 @@ type DashboardPageProps = {
 export function DashboardPage({
   config,
   error,
+  runError = null,
   loading,
+  filters = {},
+  openId = null,
+  onCloseRun = () => {},
   onFiltersChange = () => {},
   onLoadMoreRuns = () => {},
+  onRetry = () => {},
   onSelectRun,
+  onShowOverview = () => {},
   onUpdateReview = () => {},
   review = null,
   runs,
@@ -41,36 +64,76 @@ export function DashboardPage({
   selectedId,
   stats
 }: DashboardPageProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const shownId = useRef(openId);
+
+  // On a narrow screen the list and the comparison replace each other, so focus has to follow.
+  useEffect(() => {
+    const previous = shownId.current;
+    shownId.current = openId;
+    if (previous === openId || !window.matchMedia?.(NARROW).matches) return;
+    if (openId) {
+      window.scrollTo({ top: 0, behavior: "instant" });
+      heading.current?.focus({ preventScroll: true });
+    } else if (previous) {
+      document.getElementById(runRowId(previous))?.focus();
+    }
+  }, [openId]);
+
   return (
-    <>
-      {error && <div className="banner">{error}</div>}
-      {usesDemoData && <div className="banner muted">Demo data for the GitHub Pages example.</div>}
-      {loading && <div className="banner muted">Loading admin API data...</div>}
+    <div className={`dashboard-page ${openId ? "dashboard-page--open" : ""}`}>
+      {usesDemoData ? (
+        <>
+          <h1 className="sr-only open-title">Moonlight example comparison</h1>
+          <DemoIntro onShowOverview={onShowOverview} />
+        </>
+      ) : (
+        <h1 className="sr-only">Comparisons recorded by Moonlight</h1>
+      )}
+      {error && (
+        <div className="banner" role="alert">
+          <p>
+            <strong>Comparisons could not be loaded.</strong> {error}. Check that the Moonlight
+            proxy is running.
+          </p>
+          <button className="small-button" onClick={onRetry}>
+            Try again
+          </button>
+        </div>
+      )}
 
-      <section className="dashboard">
-        <Metric label="Total" value={stats?.total_runs ?? 0} icon={<Activity size={18} />} />
-        <Metric label="Matches" value={stats?.matches ?? 0} icon={<CheckCircle2 size={18} />} />
-        <Metric label="Suspicious" value={(stats?.suspicious_differences ?? 0) + (stats?.suspicious_with_noise ?? 0)} icon={<AlertTriangle size={18} />} />
-        <Metric label="Noise" value={stats?.reference_noise ?? 0} icon={<Activity size={18} />} />
-        <Metric label="Errors" value={stats?.target_errors ?? 0} icon={<AlertTriangle size={18} />} />
-        <Metric label="Primary avg" value={`${(stats?.latency.primary_avg_ms ?? 0).toFixed(1)} ms`} icon={<Clock size={18} />} />
-      </section>
-
-      <section className="workspace">
-        <RunList
-          runs={runs}
-          runTotal={runTotal}
-          selectedId={selectedId}
-          onFiltersChange={onFiltersChange}
-          onLoadMore={onLoadMoreRuns}
-          onSelect={onSelectRun}
+      {stats && stats.total_runs > 0 && (
+        <Summary
+          stats={stats}
+          verdict={filters.classification ?? ""}
+          onVerdictChange={(classification) => onFiltersChange({ ...filters, classification })}
         />
-        <RunDetail run={selected} fallback={selectedFromList} review={review} onUpdateReview={onUpdateReview} />
-        <aside className="side-panel">
-          <ConfigPanel config={config} />
-          <LatencyPanel run={selected} />
-        </aside>
-      </section>
-    </>
+      )}
+
+      {(loading || !error || runs.length > 0) && (
+        <div className="workspace">
+          <RunList
+            runs={runs}
+            runTotal={runTotal}
+            selectedId={selectedId}
+            filters={filters}
+            loading={loading}
+            onFiltersChange={onFiltersChange}
+            onLoadMore={onLoadMoreRuns}
+            onSelect={onSelectRun}
+          />
+          <RunDetail
+            run={selected}
+            fallback={selectedFromList}
+            review={review}
+            error={runError}
+            headingRef={heading}
+            onClose={onCloseRun}
+            onUpdateReview={onUpdateReview}
+          />
+        </div>
+      )}
+      {config && <ConfigPanel config={config} />}
+    </div>
   );
 }

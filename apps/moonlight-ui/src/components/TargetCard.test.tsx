@@ -11,7 +11,9 @@ describe("TargetCard", () => {
     expect(screen.getByText(String(runFixture.candidate.status))).toBeInTheDocument();
     expect(screen.getByText(`${runFixture.candidate.latency_ms} ms`)).toBeInTheDocument();
     expect(screen.getByText(`${runFixture.candidate.body.size_bytes} bytes`)).toBeInTheDocument();
-    expect(screen.getByText(runFixture.candidate.body.preview)).toBeInTheDocument();
+    expect(screen.getByLabelText("Candidate answer")).toHaveTextContent(
+      '{ "status": "ok", "value": 43 }'
+    );
   });
 
   it("renders error and stderr states", () => {
@@ -22,16 +24,16 @@ describe("TargetCard", () => {
       </>
     );
 
-    expect(screen.getByText("connection refused")).toBeInTheDocument();
-    expect(screen.getByText("(empty)")).toBeInTheDocument();
+    expect(screen.getByText("Failed: connection refused")).toBeInTheDocument();
+    expect(screen.getByText("Empty answer")).toBeInTheDocument();
     expect(screen.getByText("warning text")).toBeInTheDocument();
   });
 
   it("renders disabled state for missing secondary target", () => {
-    render(<TargetCard title="Secondary Reference" target={null} />);
+    render(<TargetCard title="Second reference" target={null} />);
 
-    expect(screen.getByRole("heading", { name: "Secondary Reference" })).toBeInTheDocument();
-    expect(screen.getByText("Disabled")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Second reference" })).toBeInTheDocument();
+    expect(screen.getByText("Not used for this comparison.")).toBeInTheDocument();
   });
 
   it("labels timeout errors distinctly", () => {

@@ -3,10 +3,41 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Moonlight</title>
+    <title>Moonlight: compare a new version with the old one</title>
+    <meta
+      name="description"
+      content="Moonlight sends the same HTTP request or command to a version you trust and to a new one, compares the answers, and separates real differences from noise."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f7f8f5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131513" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Moonlight" />
+    <meta property="og:url" content="https://moritzbrantner.github.io/moonlight/" />
+    <meta property="og:title" content="Moonlight: compare a new version with the old one" />
+    <meta
+      property="og:description"
+      content="See which answers a new version really changed, and which values change on every call anyway."
+    />
+    <meta
+      property="og:image"
+      content="https://moritzbrantner.github.io/moonlight/social-preview.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="A reference answer with total 42 next to a candidate answer with total 99, marked as a real difference."
+    />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      Moonlight needs JavaScript to show its comparisons. The source code and guide are at
+      <a href="https://github.com/moritzbrantner/moonlight">github.com/moritzbrantner/moonlight</a>.
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

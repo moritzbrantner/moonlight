@@ -1,14 +1,27 @@
 import { Activity } from "lucide-react";
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
 import { Metric } from "./Metric";
 
 describe("Metric", () => {
-  it("renders label, value, and icon", () => {
-    render(<Metric label="Total" value={42} icon={<Activity aria-label="activity" />} />);
+  it("shows label, value and hint, and filters when clicked", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <Metric
+        label="Only noise"
+        value={42}
+        hint="The references disagree too"
+        icon={<Activity aria-hidden="true" />}
+        selected
+        onSelect={onSelect}
+      />
+    );
 
-    expect(screen.getByText("Total")).toBeInTheDocument();
-    expect(screen.getByText("42")).toBeInTheDocument();
-    expect(screen.getByLabelText("activity")).toBeInTheDocument();
+    const button = screen.getByRole("button", { name: /Only noise.*42.*The references/s });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    await user.click(button);
+    expect(onSelect).toHaveBeenCalled();
   });
 });

@@ -26,7 +26,7 @@ export const TargetError: Story = {
 
 export const MissingSecondary: Story = {
   args: {
-    title: "Secondary Reference",
+    title: "Second reference",
     target: null
   }
 };
