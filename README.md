@@ -79,7 +79,7 @@ The output is one `agent.evaluation-result/v1` JSON object. The baseline and ref
 
 Each optional `--evidence` file supplies one `agent.evidence/v1` reference. Moonlight checks the reference structure before starting checks and preserves input order and optional correlation context such as run IDs, candidate identities and scenarios. The caller verifies the referenced content and its relationship to the checks. Moonlight does not fetch URIs. Malformed references or setup failures exit with code 2 before a verdict is available.
 
-A match or a fixed baseline failure counts as passed. Reference noise alone is inconclusive. A remaining suspicious difference fails the evaluation, and a target error takes precedence over all other classifications. Read `outcome` for the verdict. The process retains the native project evaluation exit codes. Stored comparison runs and `eval report` keep their existing formats because historical labels cannot establish immutable identities.
+A match or a fixed baseline failure counts as passed. Reference noise alone is inconclusive, and so is a check that exits with a failure on both sides, for example because its tool is missing or the baseline is already broken. A remaining suspicious difference fails the evaluation, and a target error takes precedence over all other classifications. Read `outcome` for the verdict. The process retains the native project evaluation exit codes. Stored comparison runs and `eval report` keep their existing formats because historical labels cannot establish immutable identities.
 
 ## Agent Workflow
 

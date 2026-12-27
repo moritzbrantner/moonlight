@@ -52,6 +52,16 @@ fn print_text_summary(summary: &EvalSummary) {
         );
         println!("  run: {}", fixed.run_id);
     }
+    for unverified in &summary.unverified_checks {
+        println!();
+        println!("UNVERIFIED {}", unverified.check_id);
+        println!(
+            "  fails on both sides: primary {}, candidate {}",
+            display_status(unverified.primary_status),
+            display_status(unverified.candidate_status)
+        );
+        println!("  run: {}", unverified.run_id);
+    }
     for failure in &summary.failed_checks {
         println!();
         println!("FAIL {}", failure.check_id);
@@ -91,6 +101,20 @@ fn print_markdown_summary(summary: &EvalSummary) {
                 fixed_label(fixed),
                 display_status(fixed.primary_status),
                 fixed.run_id
+            );
+        }
+    }
+    if !summary.unverified_checks.is_empty() {
+        println!();
+        println!("## Unverified Checks");
+        println!();
+        for unverified in &summary.unverified_checks {
+            println!(
+                "- `{}` fails on both sides: primary `{}`, candidate `{}` (run `{}`)",
+                unverified.check_id,
+                display_status(unverified.primary_status),
+                display_status(unverified.candidate_status),
+                unverified.run_id
             );
         }
     }

@@ -16,6 +16,9 @@ pub(super) struct EvalSummary {
     /// Checks that fail on the baseline and pass on the candidate. They are
     /// improvements, not regressions, so they do not fail the eval.
     pub(super) fixed_checks: Vec<EvalFixedCheck>,
+    /// Checks that exit with a failure on both sides. The behavior matches, but
+    /// the check says nothing about the candidate.
+    pub(super) unverified_checks: Vec<EvalUnverifiedCheck>,
     pub(super) runs: Vec<EvalRunItem>,
 }
 
@@ -46,6 +49,15 @@ pub(super) struct EvalFixedCheck {
     pub(super) primary_status: Option<u16>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+pub(super) struct EvalUnverifiedCheck {
+    pub(super) check_id: String,
+    pub(super) check_name: Option<String>,
+    pub(super) run_id: Uuid,
+    pub(super) primary_status: Option<u16>,
+    pub(super) candidate_status: Option<u16>,
+}
+
 impl EvalSummary {
     pub(super) fn new(
         eval_id: Uuid,
@@ -64,6 +76,7 @@ impl EvalSummary {
             classifications: BTreeMap::new(),
             failed_checks: Vec::new(),
             fixed_checks: Vec::new(),
+            unverified_checks: Vec::new(),
             runs: Vec::new(),
         }
     }
@@ -116,6 +129,15 @@ impl EvalSummary {
         });
 
         if is_success_classification(&run.comparison.classification) {
+            if is_failure(run.primary.status) && is_failure(run.candidate.status) {
+                self.unverified_checks.push(EvalUnverifiedCheck {
+                    check_id,
+                    check_name,
+                    run_id: run.id,
+                    primary_status: run.primary.status,
+                    candidate_status: run.candidate.status,
+                });
+            }
             return;
         }
         if is_fix(run.primary.status, run.candidate.status) {
@@ -148,7 +170,11 @@ pub(super) fn classification_key(classification: &Classification) -> String {
 
 /// The baseline exits with a failure and the candidate exits cleanly.
 fn is_fix(primary_status: Option<u16>, candidate_status: Option<u16>) -> bool {
-    matches!(primary_status, Some(status) if status != 0) && candidate_status == Some(0)
+    is_failure(primary_status) && candidate_status == Some(0)
+}
+
+fn is_failure(status: Option<u16>) -> bool {
+    status.is_some_and(|status| status != 0)
 }
 
 fn is_success_classification(classification: &Classification) -> bool {
