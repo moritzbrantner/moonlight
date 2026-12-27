@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-26T00:21:10.339Z",
+  "updated_at": "2026-12-27T06:57:04.745Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3312,6 +3312,49 @@
         "case_p95_reduction_percent": 78.34460130326306,
         "target_p50_reduction_percent": 78.62399909605645,
         "target_p95_reduction_percent": 78.34460130326306
+      }
+    },
+    {
+      "commit": "e146fadf3df11f4d5087e7f680f670aad30f1053",
+      "timestamp": "2026-12-27T06:53:22Z",
+      "generated_at": "2026-12-27T06:54:33.799242+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "e146fadf3df11f4d5087e7f680f670aad30f1053"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 416.52201700000546,
+        "suite_p95_ms": 428.510319199998,
+        "case_p50_ms": 16.66088068000022,
+        "case_p95_ms": 17.14041276799992,
+        "target_p50_ms": 8.33044034000011,
+        "target_p95_ms": 8.57020638399996,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 88.4449264999887,
+        "suite_p95_ms": 90.70482805001916,
+        "case_p50_ms": 3.537797059999548,
+        "case_p95_ms": 3.6281931220007664,
+        "target_p50_ms": 1.768898529999774,
+        "target_p95_ms": 1.8140965610003832,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.76584600809048,
+        "case_p95_reduction_percent": 78.83252188200288,
+        "target_p50_reduction_percent": 78.76584600809048,
+        "target_p95_reduction_percent": 78.83252188200288
       }
     }
   ]
