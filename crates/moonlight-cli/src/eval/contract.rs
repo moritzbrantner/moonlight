@@ -79,10 +79,11 @@ impl Evaluation {
             candidate: self.candidate,
             outcome: outcome.to_owned(),
             summary: format!(
-                "{} project checks, {} failed, {} fixed",
+                "{} project checks, {} failed, {} fixed, {} unverified",
                 summary.total_checks,
                 summary.failed_checks.len(),
-                summary.fixed_checks.len()
+                summary.fixed_checks.len(),
+                summary.unverified_checks.len()
             ),
             metrics: summary
                 .classifications
@@ -104,10 +105,18 @@ fn outcome(summary: &EvalSummary) -> &'static str {
         .iter()
         .map(|check| check.run_id)
         .collect();
+    // The same failure on both sides is no evidence for the candidate.
+    let unverified: std::collections::HashSet<_> = summary
+        .unverified_checks
+        .iter()
+        .map(|check| check.run_id)
+        .collect();
     crate::evaluation_result::comparison_outcome(summary.runs.iter().map(|run| {
         if !matches!(run.classification, Classification::TargetError) && fixed.contains(&run.run_id)
         {
             &Classification::Match
+        } else if unverified.contains(&run.run_id) {
+            &Classification::ReferenceNoise
         } else {
             &run.classification
         }

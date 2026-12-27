@@ -371,6 +371,11 @@ reference noise, exits `1` when a check shows a suspicious difference or target
 error, and exits `2` for setup failures such as invalid config, git worktree
 errors, or a patch that does not apply.
 
+A check that exits with a failure on both sides matches, but says nothing about
+the candidate: its tool may be missing, or the baseline may already be broken.
+The summary lists it as `UNVERIFIED`, and `--format evaluation-result` reports
+`inconclusive`. The exit code stays `0`.
+
 Each `[[checks]]` entry accepts exactly one of preferred `argv` or deprecated
 `command`, plus optional `cwd`, `env`, `timeout_ms`, `ignore_stdout`,
 `ignore_stderr`, `normalize_stdout_patterns`, and `normalize_stderr_patterns`.
