@@ -193,7 +193,8 @@ and should be reserved for cases that require shell syntax.
 
 Direct argv batch fixtures avoid shell startup and parsing:
 
-```json
+<!-- prettier-ignore -->
+```jsonl
 {"primary_argv":["printf","%s\n","{\"value\":42}"],"candidate_argv":["printf","%s\n","{\"value\":42}"]}
 ```
 

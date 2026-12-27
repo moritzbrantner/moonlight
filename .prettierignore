@@ -1,0 +1,2 @@
+# Written by "bun run typegen"; "bun run typegen:check" compares it byte for byte.
+apps/moonlight-ui/src/generated/
