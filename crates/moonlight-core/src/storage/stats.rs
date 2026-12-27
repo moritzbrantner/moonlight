@@ -1,4 +1,7 @@
-use crate::{Classification, ComparisonRun, ComparisonRunListItem, LatencyStats, StatsSummary};
+use crate::{
+    Adapter, AdapterCounts, Classification, ComparisonRun, ComparisonRunListItem, LatencyStats,
+    StatsSummary,
+};
 use std::collections::VecDeque;
 
 #[derive(Default)]
@@ -9,6 +12,7 @@ pub(super) struct StatsAccumulator {
     reference_noise: usize,
     suspicious_with_noise: usize,
     target_errors: usize,
+    adapters: AdapterCounts,
     primary_total: u128,
     candidate_total: u128,
     secondary_total: u128,
@@ -29,6 +33,11 @@ impl StatsAccumulator {
             Classification::ReferenceNoise => self.reference_noise += 1,
             Classification::SuspiciousWithNoise => self.suspicious_with_noise += 1,
             Classification::TargetError => self.target_errors += 1,
+        }
+        match item.adapter {
+            Adapter::Http => self.adapters.http += 1,
+            Adapter::Cli => self.adapters.cli += 1,
+            Adapter::Project => self.adapters.project += 1,
         }
         self.primary_total += item.primary_latency_ms;
         self.candidate_total += item.candidate_latency_ms;
@@ -51,6 +60,7 @@ impl StatsAccumulator {
             reference_noise: self.reference_noise,
             suspicious_with_noise: self.suspicious_with_noise,
             target_errors: self.target_errors,
+            adapters: self.adapters,
             latency: LatencyStats {
                 primary_avg_ms: avg(self.total_runs, self.primary_total),
                 candidate_avg_ms: avg(self.total_runs, self.candidate_total),
