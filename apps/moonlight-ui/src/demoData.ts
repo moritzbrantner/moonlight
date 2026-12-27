@@ -1,4 +1,5 @@
 import type {
+  Adapter,
   AppConfig,
   Classification,
   ComparisonRun,
@@ -319,6 +320,10 @@ export const demoRunList: ComparisonRunListItem[] = demoRuns.map((run) => ({
   noise_count: run.comparison.reference_noise.length
 }));
 
+function countType(adapter: Adapter) {
+  return demoRunList.filter((run) => run.adapter === adapter).length;
+}
+
 function countRuns(classification: Classification) {
   return demoRunList.filter((run) => run.classification === classification).length;
 }
@@ -335,6 +340,11 @@ export const demoStats: StatsSummary = {
   reference_noise: countRuns("reference_noise"),
   suspicious_with_noise: countRuns("suspicious_with_noise"),
   target_errors: countRuns("target_error"),
+  adapters: {
+    http: countType("http"),
+    cli: countType("cli"),
+    project: countType("project")
+  },
   latency: {
     primary_avg_ms: average(demoRunList.map((run) => run.primary_latency_ms)),
     candidate_avg_ms: average(demoRunList.map((run) => run.candidate_latency_ms)),

@@ -1,9 +1,9 @@
 use moonlight_core::{
     config::{AppConfig, ResponseTiming, ReturnFallback, ReturnTarget},
     review::{ReviewStatus, ReviewUpdate, RunReviewState},
-    Adapter, BodyCapture, Classification, ComparisonRun, ComparisonRunListItem, ComparisonSummary,
-    DiffEntry, DiffKind, LatencyStats, MetricsClassificationCounts, MetricsSnapshot, RunInput,
-    RunPage, StatsSummary, TargetObservation,
+    Adapter, AdapterCounts, BodyCapture, Classification, ComparisonRun, ComparisonRunListItem,
+    ComparisonSummary, DiffEntry, DiffKind, LatencyStats, MetricsClassificationCounts,
+    MetricsSnapshot, RunInput, RunPage, StatsSummary, TargetObservation,
 };
 use ts_rs::{Config, TS};
 
@@ -30,6 +30,7 @@ fn main() {
     export::<RunReviewState>();
     export::<ReviewUpdate>();
     export::<LatencyStats>();
+    export::<AdapterCounts>();
     export::<StatsSummary>();
     export::<AppConfig>();
     export::<MetricsClassificationCounts>();

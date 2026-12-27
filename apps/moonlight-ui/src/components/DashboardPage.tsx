@@ -115,6 +115,7 @@ export function DashboardPage({
           <RunList
             runs={runs}
             runTotal={runTotal}
+            typeCounts={stats?.adapters}
             selectedId={selectedId}
             filters={filters}
             loading={loading}

@@ -1,12 +1,15 @@
 import type { RunFilters } from "../api";
-import type { ComparisonRunListItem } from "../types";
+import type { AdapterCounts, ComparisonRunListItem } from "../types";
 import { ADAPTER_LABEL, rowSummary, runTitle } from "../utils/run";
+import { formatNumber } from "../utils/format";
 import { VERDICTS, VERDICT_TEXT } from "../utils/verdict";
 import { VerdictPill } from "./VerdictPill";
 
 type RunListProps = {
   runs: ComparisonRunListItem[];
   runTotal?: number;
+  /** Number of recorded comparisons per type, regardless of the filters. */
+  typeCounts?: AdapterCounts;
   selectedId: string | null;
   filters?: RunFilters;
   loading?: boolean;
@@ -16,6 +19,12 @@ type RunListProps = {
   onSelect: (id: string) => void;
 };
 
+const TYPES = [
+  ["http", "HTTP requests"],
+  ["cli", "Commands"],
+  ["project", "Project checks"]
+] as const;
+
 export function runRowId(id: string) {
   return `run-row-${id}`;
 }
@@ -23,6 +32,7 @@ export function runRowId(id: string) {
 export function RunList({
   runs,
   runTotal = runs.length,
+  typeCounts,
   selectedId,
   filters = {},
   loading = false,
@@ -75,9 +85,11 @@ export function RunList({
           }
         >
           <option value="">All types</option>
-          <option value="http">HTTP requests</option>
-          <option value="cli">Commands</option>
-          <option value="project">Project checks</option>
+          {TYPES.map(([adapter, label]) => (
+            <option key={adapter} value={adapter}>
+              {typeCounts ? `${label} (${formatNumber(typeCounts[adapter])})` : label}
+            </option>
+          ))}
         </select>
         <input
           aria-label="Filter by status or exit code"

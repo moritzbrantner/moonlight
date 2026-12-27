@@ -36,7 +36,9 @@ export type ReviewUpdate = { status: ReviewStatus, note?: string | null, tags?: 
 
 export type LatencyStats = { primary_avg_ms: number, candidate_avg_ms: number, secondary_avg_ms: number | null, };
 
-export type StatsSummary = { total_runs: number, matches: number, suspicious_differences: number, reference_noise: number, suspicious_with_noise: number, target_errors: number, latency: LatencyStats, latest_runs: Array<ComparisonRunListItem>, };
+export type AdapterCounts = { http: number, cli: number, project: number, };
+
+export type StatsSummary = { total_runs: number, matches: number, suspicious_differences: number, reference_noise: number, suspicious_with_noise: number, target_errors: number, adapters: AdapterCounts, latency: LatencyStats, latest_runs: Array<ComparisonRunListItem>, };
 
 export type AppConfig = { bind_addr: string, primary_url: string, candidate_url: string, secondary_url: string, enable_secondary: boolean, return_target: ReturnTarget, return_fallback: ReturnFallback, response_timing: ResponseTiming, max_body_capture_bytes: number, max_request_body_bytes: number, redact_headers: Array<string>, redact_json_paths: Array<string>, redact_json_path_patterns: Array<string>, redact_query_params: Array<string>, ignore_json_paths: Array<string>, ignore_json_path_patterns: Array<string>, ignore_headers: Array<string>, ignore_stderr: boolean, target_timeout_ms: number, storage_path: string, review_state_path: string, cors_origins: Array<string>, retention_max_runs: number | null, retention_max_bytes: number | null, };
 

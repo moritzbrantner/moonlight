@@ -193,7 +193,8 @@ and should be reserved for cases that require shell syntax.
 
 Direct argv batch fixtures avoid shell startup and parsing:
 
-```json
+<!-- prettier-ignore -->
+```jsonl
 {"primary_argv":["printf","%s\n","{\"value\":42}"],"candidate_argv":["printf","%s\n","{\"value\":42}"]}
 ```
 
@@ -488,7 +489,7 @@ The live benchmark is intended for local or manual runs because it depends on a 
 - `GET /api/config`
 - `GET /api/runs?limit=100&offset=0`
 - `GET /api/runs/:id`
-- `GET /api/stats`
+- `GET /api/stats` (counts per verdict and per type, average latencies and the latest runs)
 - `GET /api/metrics`
 
 All other routes are treated as proxy routes and forwarded to the configured targets.

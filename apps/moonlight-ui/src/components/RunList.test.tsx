@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { runListFixture } from "../test/fixtures";
+import type { AdapterCounts } from "../types";
 import { RunList } from "./RunList";
 
 describe("RunList", () => {
@@ -47,6 +48,20 @@ describe("RunList", () => {
     expect(onFiltersChange).toHaveBeenLastCalledWith({ q: "regressio", adapter: "http" });
     await user.click(screen.getByRole("button", { name: "Load more" }));
     expect(onLoadMore).toHaveBeenCalled();
+  });
+
+  it("shows how many comparisons each type filter lists", () => {
+    const list = (typeCounts?: AdapterCounts) => (
+      <RunList runs={runListFixture} selectedId={null} typeCounts={typeCounts} onSelect={vi.fn()} />
+    );
+    const { rerender } = render(list({ http: 1200, cli: 12, project: 0 }));
+
+    expect(screen.getByRole("option", { name: "HTTP requests (1,200)" })).toHaveValue("http");
+    expect(screen.getByRole("option", { name: "Commands (12)" })).toHaveValue("cli");
+    expect(screen.getByRole("option", { name: "Project checks (0)" })).toHaveValue("project");
+
+    rerender(list());
+    expect(screen.getByRole("option", { name: "Commands" })).toBeInTheDocument();
   });
 
   it("shows empty state", () => {
