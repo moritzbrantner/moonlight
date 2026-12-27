@@ -184,13 +184,13 @@ fn run_timeout_bounds_descendant_pipe_lifecycle_and_cleans_descendant() {
 }
 
 #[test]
-fn run_ignores_default_json_ids() {
+fn run_ignores_request_metadata_but_not_ids_by_default() {
     let dir = TempDir::new().unwrap();
     let storage = storage_path(&dir);
     let primary =
         json_command(r#"{"id":"a","requestId":"b","traceId":"c","timestamp":"one","value":42}"#);
     let candidate =
-        json_command(r#"{"id":"d","requestId":"e","traceId":"f","timestamp":"two","value":42}"#);
+        json_command(r#"{"id":"a","requestId":"e","traceId":"f","timestamp":"two","value":42}"#);
 
     let record = run_record(
         &storage,
@@ -198,6 +198,18 @@ fn run_ignores_default_json_ids() {
     );
 
     assert_eq!(record["comparison"]["classification"], "match");
+
+    let other_record =
+        json_command(r#"{"id":"b","requestId":"e","traceId":"f","timestamp":"two","value":42}"#);
+    let record = run_record(
+        &storage,
+        &["--primary", &primary, "--candidate", &other_record],
+    );
+
+    assert_eq!(
+        record["comparison"]["classification"],
+        "suspicious_difference"
+    );
     dir.close().unwrap();
 }
 

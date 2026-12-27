@@ -384,7 +384,9 @@ mod tests {
 
         assert!(config.ignore_headers.contains(&"date".to_string()));
         assert!(config.ignore_headers.contains(&"x-generated".to_string()));
-        assert!(config.ignore_json_paths.contains(&"$.id".to_string()));
+        assert!(config
+            .ignore_json_paths
+            .contains(&"$.timestamp".to_string()));
         assert!(config.ignore_json_paths.contains(&"$.volatile".to_string()));
     }
 
