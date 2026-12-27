@@ -273,6 +273,73 @@ fn eval_rust_format_candidate_fixing_base_drift_passes_as_fixed() {
 }
 
 #[test]
+fn eval_check_failing_on_both_sides_is_reported_as_unverified() {
+    let dir = TempDir::new().unwrap();
+    let repo = init_repo(dir.path(), "ok\n");
+    commit_value(&repo, "candidate", "changed\n");
+    let storage = storage_path(&dir);
+    let config = write_eval_config(&repo, "exit 127", "never");
+
+    let output = run_eval_json(&config, "candidate", &storage)
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let summary: Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(summary["classifications"]["match"], 1);
+    assert_eq!(summary["failed_checks"].as_array().unwrap().len(), 0);
+    let unverified = &summary["unverified_checks"][0];
+    assert_eq!(unverified["primary_status"], 127);
+    assert_eq!(unverified["candidate_status"], 127);
+    let check_id = unverified["check_id"].as_str().unwrap();
+
+    for (format, line) in [
+        ("text", format!("UNVERIFIED {check_id}")),
+        ("markdown", format!("- `{check_id}` fails on both sides")),
+    ] {
+        cli()
+            .args([
+                "eval",
+                "report",
+                summary["eval_id"].as_str().unwrap(),
+                "--storage-path",
+                &storage,
+                "--format",
+                format,
+            ])
+            .assert()
+            .success()
+            .stdout(predicate::str::contains(line));
+    }
+
+    let output = cli()
+        .args([
+            "eval",
+            "run",
+            "--project",
+            config.to_str().unwrap(),
+            "--candidate-ref",
+            "candidate",
+            "--storage-path",
+            &storage,
+            "--format",
+            "evaluation-result",
+        ])
+        .assert()
+        .success()
+        .get_output()
+        .stdout
+        .clone();
+    let result: Value = serde_json::from_slice(&output).unwrap();
+    assert_eq!(result["outcome"], "inconclusive");
+    assert_eq!(
+        result["summary"],
+        "1 project checks, 0 failed, 0 fixed, 1 unverified"
+    );
+    dir.close().unwrap();
+}
+
+#[test]
 fn eval_rust_format_candidate_introducing_drift_fails() {
     let dir = TempDir::new().unwrap();
     let repo = init_crate_repo(dir.path(), FORMATTED_LIB);
