@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-27T06:57:04.745Z",
+  "updated_at": "2026-12-27T07:03:58.942Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3355,6 +3355,49 @@
         "case_p95_reduction_percent": 78.83252188200288,
         "target_p50_reduction_percent": 78.76584600809048,
         "target_p95_reduction_percent": 78.83252188200288
+      }
+    },
+    {
+      "commit": "37f22730557525ebf2e4bba4e75aaa5cf501290c",
+      "timestamp": "2026-12-27T07:00:56Z",
+      "generated_at": "2026-12-27T07:02:16.886150+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "37f22730557525ebf2e4bba4e75aaa5cf501290c"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 243.83671849997768,
+        "suite_p95_ms": 247.98172474998523,
+        "case_p50_ms": 9.753468739999107,
+        "case_p95_ms": 9.91926898999941,
+        "target_p50_ms": 4.876734369999554,
+        "target_p95_ms": 4.959634494999705,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 53.46727849999411,
+        "suite_p95_ms": 55.43537314997877,
+        "case_p50_ms": 2.1386911399997643,
+        "case_p95_ms": 2.217414925999151,
+        "target_p50_ms": 1.0693455699998822,
+        "target_p95_ms": 1.1087074629995755,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.07250736110977,
+        "case_p95_reduction_percent": 77.64537963195932,
+        "target_p50_reduction_percent": 78.07250736110977,
+        "target_p95_reduction_percent": 77.64537963195932
       }
     }
   ]
