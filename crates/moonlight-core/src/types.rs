@@ -192,6 +192,13 @@ pub struct LatencyStats {
     pub secondary_avg_ms: Option<f64>,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq, TS)]
+pub struct AdapterCounts {
+    pub http: usize,
+    pub cli: usize,
+    pub project: usize,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, TS)]
 pub struct StatsSummary {
     pub total_runs: usize,
@@ -200,6 +207,7 @@ pub struct StatsSummary {
     pub reference_noise: usize,
     pub suspicious_with_noise: usize,
     pub target_errors: usize,
+    pub adapters: AdapterCounts,
     pub latency: LatencyStats,
     pub latest_runs: Vec<ComparisonRunListItem>,
 }

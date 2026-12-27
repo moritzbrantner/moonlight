@@ -275,6 +275,30 @@ async fn load_merges_jsonl_files_in_same_directory() {
 }
 
 #[tokio::test]
+async fn stats_count_comparisons_per_adapter() {
+    let dir = tempdir().unwrap();
+    let path = dir.path().join("runs.jsonl");
+    let of = |adapter| ComparisonRun {
+        adapter,
+        ..run("any", 1, Classification::Match, false)
+    };
+    write_runs(
+        &path,
+        &[of(Adapter::Http), of(Adapter::Cli), of(Adapter::Cli)],
+    );
+
+    let expected = crate::AdapterCounts {
+        http: 1,
+        cli: 2,
+        project: 0,
+    };
+    let reader = JsonlStorageReader::new(path.clone());
+    assert_eq!(reader.stats().await.unwrap().adapters, expected);
+    let storage = Storage::load(path).await.unwrap();
+    assert_eq!(storage.stats().await.adapters, expected);
+}
+
+#[tokio::test]
 async fn jsonl_reader_reads_only_requested_file() {
     let dir = tempdir().unwrap();
     let requested_path = dir.path().join("cli-runs.jsonl");
