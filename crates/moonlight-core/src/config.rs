@@ -16,7 +16,7 @@ pub const DEFAULT_MAX_BODY_CAPTURE_BYTES: usize = 8192;
 pub const DEFAULT_MAX_REQUEST_BODY_BYTES: usize = 10 * 1024 * 1024;
 pub const DEFAULT_TARGET_TIMEOUT_MS: u64 = 30_000;
 
-pub const DEFAULT_IGNORE_JSON_PATHS: &[&str] = &["$.timestamp", "$.requestId", "$.traceId", "$.id"];
+pub const DEFAULT_IGNORE_JSON_PATHS: &[&str] = &["$.timestamp", "$.requestId", "$.traceId"];
 pub const DEFAULT_IGNORE_HEADERS: &[&str] = &[
     "date",
     "server",

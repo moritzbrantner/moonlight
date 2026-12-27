@@ -523,8 +523,8 @@ path = "data/moonlight/runs.jsonl"
 
 [comparison]
 max_body_capture_bytes = 8192
-ignore_json_paths = ["$.timestamp", "$.requestId"]
-ignore_headers = ["date", "x-request-id"]
+ignore_json_paths = ["$.generatedAt"]
+ignore_headers = ["x-served-by"]
 ignore_stderr = false
 redact_headers = ["x-internal-secret"]
 redact_json_paths = ["$.token"]
@@ -560,8 +560,18 @@ retention_max_bytes = 104857600
 
 List settings extend built-in safe defaults. For example, configured
 `redact_headers` add to the default sensitive header redaction list, and
-repeatable flags such as `--ignore-header date --ignore-header server` add more
-comparison filters.
+repeatable flags such as `--ignore-header x-served-by --ignore-header x-cache` add
+more comparison filters.
+
+These are ignored in every comparison, without any configuration:
+
+- JSON paths `$.timestamp`, `$.requestId`, and `$.traceId`. Only these exact
+  top-level paths match, not the same names deeper in the document.
+- Headers `date`, `server`, `set-cookie`, `x-request-id`, and `traceparent`.
+
+IDs are compared. If a target creates a random `id` on each run, pass
+`--ignore-json-path '$.id'`. A secondary reference is not enough, because the
+candidate's ID matches neither reference.
 
 `moonlight-http` requires `primary_url` and `candidate_url` from config or
 flags. The secondary reference is disabled by default and is enabled when

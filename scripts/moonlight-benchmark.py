@@ -20,7 +20,7 @@ DEFAULT_ENDPOINTS = [
     "/slow-candidate",
 ]
 
-NORMALIZED_KEYS = {"timestamp", "requestId", "traceId", "id"}
+NORMALIZED_KEYS = {"timestamp", "requestId", "traceId"}
 
 
 def parse_args():

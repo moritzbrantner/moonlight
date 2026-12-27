@@ -150,7 +150,6 @@ pub(super) fn test_config(
             "$.timestamp".into(),
             "$.requestId".into(),
             "$.traceId".into(),
-            "$.id".into(),
         ],
         ignore_json_path_patterns: Vec::new(),
         ignore_headers: vec![
