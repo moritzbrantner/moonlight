@@ -1,10 +1,9 @@
 use crate::BodyCapture;
 use http::HeaderMap;
-use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, HashSet};
 
-use super::json_path;
+use super::{exact_json, json_path};
 
 pub fn capture_body(body: &[u8], max_bytes: usize) -> BodyCapture {
     capture_body_with_redactions(body, max_bytes, &[])
@@ -83,7 +82,7 @@ pub(super) fn redact_json_body(
         return None;
     }
 
-    let mut value = serde_json::from_slice::<Value>(body).ok()?;
+    let mut value = exact_json::parse(body).ok()?;
     let mut changed = false;
     for path in redact_json_paths {
         if json_path::redact_value_at_path(&mut value, path) {
@@ -96,5 +95,6 @@ pub(super) fn redact_json_body(
         }
     }
 
-    changed.then(|| serde_json::to_vec(&value).unwrap_or_else(|_| body.to_vec()))
+    changed
+        .then(|| exact_json::to_string(&value).map_or_else(|_| body.to_vec(), String::into_bytes))
 }

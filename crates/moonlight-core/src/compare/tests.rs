@@ -701,3 +701,54 @@ fn neighboring_json_numbers_are_not_a_match() {
     let result = compare_targets(&primary, &candidate, None, &config());
     assert_eq!(result.classification, Classification::SuspiciousDifference);
 }
+
+#[test]
+fn large_json_integers_are_compared_and_shown_with_every_digit() {
+    let compare = |primary: &str, candidate: &str| {
+        compare_targets(
+            &target(200, &[], primary),
+            &target(200, &[], candidate),
+            None,
+            &config(),
+        )
+    };
+    // The candidates are the next integer and what a JavaScript client makes of the number.
+    for candidate in ["12345678901234567890124", "12345678901234567000000"] {
+        let result = compare(
+            r#"{"key":[12345678901234567890123]}"#,
+            &format!(r#"{{"key":[{candidate}]}}"#),
+        );
+        assert_eq!(result.classification, Classification::SuspiciousDifference);
+        let diff = &result.raw_candidate_diffs[0];
+        assert_eq!(diff.path, "$.key[0]");
+        assert_eq!(diff.primary.as_deref(), Some("12345678901234567890123"));
+        assert_eq!(diff.candidate.as_deref(), Some(candidate));
+    }
+
+    for (primary, candidate) in [
+        (
+            r#"{"a":"\"1","key":-12345678901234567890123}"#,
+            r#"{ "key": -12345678901234567890123, "a": "\"1" }"#,
+        ),
+        ("[100000000000000000000]", "[1e20]"),
+    ] {
+        let result = compare(primary, candidate);
+        assert_eq!(result.classification, Classification::Match);
+    }
+
+    let result = compare(
+        r#"{"key":12345678901234567890123}"#,
+        r#"{"key":"12345678901234567890123"}"#,
+    );
+    assert_eq!(result.classification, Classification::SuspiciousDifference);
+}
+
+#[test]
+fn redacted_json_preview_keeps_large_integers() {
+    let body = br#"{"key":12345678901234567890123,"token":"secret"}"#;
+    let capture = capture_body_with_redactions(body, 1024, &["$.token".into()]);
+    assert_eq!(
+        capture.preview,
+        r#"{"key":12345678901234567890123,"token":"[redacted]"}"#
+    );
+}

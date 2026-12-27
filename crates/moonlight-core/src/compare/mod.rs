@@ -1,5 +1,6 @@
 mod capture;
 mod diff;
+mod exact_json;
 mod json_path;
 
 use crate::{target::CapturedTarget, Classification, ComparisonSummary, DiffEntry, DiffKind};
