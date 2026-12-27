@@ -3,7 +3,7 @@ use serde_json::Value;
 use sha2::{Digest, Sha256};
 use std::collections::BTreeSet;
 
-use super::{json_path, CompareConfig};
+use super::{exact_json, json_path, CompareConfig};
 
 #[derive(Debug, Clone)]
 pub(super) struct PairDiff {
@@ -209,8 +209,8 @@ fn diff_bodies(
         return;
     }
 
-    let primary_json = serde_json::from_slice::<Value>(&primary.body_bytes);
-    let other_json = serde_json::from_slice::<Value>(&other.body_bytes);
+    let primary_json = exact_json::parse(&primary.body_bytes);
+    let other_json = exact_json::parse(&other.body_bytes);
 
     match (primary_json, other_json) {
         (Ok(primary_json), Ok(other_json)) => {
@@ -526,7 +526,7 @@ fn path_is_redacted(path: &str, config: &CompareConfig) -> bool {
 }
 
 fn json_preview(value: &Value) -> String {
-    serde_json::to_string(value).unwrap_or_else(|_| "<json>".to_string())
+    exact_json::to_string(value).unwrap_or_else(|_| "<json>".to_string())
 }
 
 /// Text used to compare one captured stream.
