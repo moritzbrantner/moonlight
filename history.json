@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-28T15:16:37.718Z",
+  "updated_at": "2026-12-29T13:11:43.514Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3613,6 +3613,49 @@
         "case_p95_reduction_percent": 78.98182956358309,
         "target_p50_reduction_percent": 78.72911540213768,
         "target_p95_reduction_percent": 78.98182956358309
+      }
+    },
+    {
+      "commit": "1179004afad88a0a45924d628ea327766824fa92",
+      "timestamp": "2026-12-29T13:08:36Z",
+      "generated_at": "2026-12-29T13:09:45.652256+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "1179004afad88a0a45924d628ea327766824fa92"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 303.73473499999193,
+        "suite_p95_ms": 311.39983764999073,
+        "case_p50_ms": 12.149389399999677,
+        "case_p95_ms": 12.45599350599963,
+        "target_p50_ms": 6.074694699999839,
+        "target_p95_ms": 6.227996752999815,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 65.17390549998936,
+        "suite_p95_ms": 67.87920950001336,
+        "case_p50_ms": 2.6069562199995744,
+        "case_p95_ms": 2.7151683800005344,
+        "target_p50_ms": 1.3034781099997872,
+        "target_p95_ms": 1.3575841900002672,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.54249185560187,
+        "case_p95_reduction_percent": 78.20191236698437,
+        "target_p50_reduction_percent": 78.54249185560187,
+        "target_p95_reduction_percent": 78.20191236698437
       }
     }
   ]
