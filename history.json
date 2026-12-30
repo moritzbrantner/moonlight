@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-29T13:11:43.514Z",
+  "updated_at": "2026-12-30T05:12:37.318Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3656,6 +3656,49 @@
         "case_p95_reduction_percent": 78.20191236698437,
         "target_p50_reduction_percent": 78.54249185560187,
         "target_p95_reduction_percent": 78.20191236698437
+      }
+    },
+    {
+      "commit": "e3d9fd652a78105ada9dec86aac9b8c106300be8",
+      "timestamp": "2026-12-30T05:10:00Z",
+      "generated_at": "2026-12-30T05:10:59.593449+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "e3d9fd652a78105ada9dec86aac9b8c106300be8"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 240.6603669999896,
+        "suite_p95_ms": 287.3296574499861,
+        "case_p50_ms": 9.626414679999584,
+        "case_p95_ms": 11.493186297999443,
+        "target_p50_ms": 4.813207339999792,
+        "target_p95_ms": 5.746593148999722,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 56.06874249998839,
+        "suite_p95_ms": 57.72344225000268,
+        "case_p50_ms": 2.2427496999995356,
+        "case_p95_ms": 2.308937690000107,
+        "target_p50_ms": 1.1213748499997678,
+        "target_p95_ms": 1.1544688450000535,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 76.702128730656,
+        "case_p95_reduction_percent": 79.9103779393012,
+        "target_p50_reduction_percent": 76.702128730656,
+        "target_p95_reduction_percent": 79.9103779393012
       }
     }
   ]
