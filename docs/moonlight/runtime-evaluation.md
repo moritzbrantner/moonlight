@@ -18,6 +18,8 @@ inconclusive, and 1 for invalid input or an execution error. The existing
 `moonlight eval run` workflow still runs repository checks. The single-pair
 `moonlight-runtime-profile --reference … --candidate …` score workflow requires
 an explicit `--minimum-score` for a score-based verdict.
+A candidate with failed runs fails. A reference with failed runs is inconclusive,
+because its timings are no baseline.
 
 ## Policy and comparable evidence
 
