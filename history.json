@@ -1,7 +1,7 @@
 {
   "schema_version": "moonlight/cli-benchmark-history/v1",
   "repository": "moritzbrantner/moonlight",
-  "updated_at": "2026-12-30T05:12:37.318Z",
+  "updated_at": "2026-12-31T07:52:46.960Z",
   "entries": [
     {
       "commit": "4d7f58117933159176885e1d8fa46b9c54162f05",
@@ -3699,6 +3699,49 @@
         "case_p95_reduction_percent": 79.9103779393012,
         "target_p50_reduction_percent": 76.702128730656,
         "target_p95_reduction_percent": 79.9103779393012
+      }
+    },
+    {
+      "commit": "4cc3b45a7086b4df1371a1d771aa7dfb9b2b99da",
+      "timestamp": "2026-12-31T07:49:01Z",
+      "generated_at": "2026-12-31T07:50:14.760833+00:00",
+      "environment": {
+        "rustc": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+        "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05)",
+        "benchmark_git_sha": "4cc3b45a7086b4df1371a1d771aa7dfb9b2b99da"
+      },
+      "config": {
+        "comparison_runs": 20,
+        "comparison_cases": 25,
+        "warmup": 20
+      },
+      "shell": {
+        "status": "ok",
+        "suite_p50_ms": 415.03117100000964,
+        "suite_p95_ms": 442.6011129500111,
+        "case_p50_ms": 16.601246840000385,
+        "case_p95_ms": 17.704044518000444,
+        "target_p50_ms": 8.300623420000193,
+        "target_p95_ms": 8.852022259000222,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv": {
+        "status": "ok",
+        "suite_p50_ms": 88.13658549999559,
+        "suite_p95_ms": 94.02625085000125,
+        "case_p50_ms": 3.5254634199998236,
+        "case_p95_ms": 3.76105003400005,
+        "target_p50_ms": 1.7627317099999118,
+        "target_p95_ms": 1.880525017000025,
+        "total_cases": 500,
+        "total_target_invocations": 1000
+      },
+      "argv_vs_shell": {
+        "case_p50_reduction_percent": 78.76386361833204,
+        "case_p95_reduction_percent": 78.75598409066339,
+        "target_p50_reduction_percent": 78.76386361833204,
+        "target_p95_reduction_percent": 78.75598409066339
       }
     }
   ]
