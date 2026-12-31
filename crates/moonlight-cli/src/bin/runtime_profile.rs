@@ -446,6 +446,17 @@ fn evaluate_policy(
         };
     }
 
+    if metric_mean(reference, "process.success_rate").is_some_and(|value| value < 1.0) {
+        return PolicyDecision {
+            outcome: "inconclusive",
+            summary: "Reference runtime workload did not complete successfully in every measured iteration, so its timings are no baseline."
+                .to_owned(),
+            minimum_reference_samples: reference_min,
+            minimum_candidate_samples: candidate_min,
+            candidate_success_rate,
+        };
+    }
+
     let Some(minimum_score) = minimum_score else {
         return PolicyDecision {
             outcome: "inconclusive",
@@ -635,5 +646,24 @@ mod tests {
 
         let decision = evaluate_policy(&score(99), &reference, &candidate, Some(90), 5);
         assert_eq!(decision.outcome, "failed");
+    }
+
+    #[test]
+    fn a_failing_reference_is_no_baseline() {
+        let reference = MetricsDocument {
+            metrics: vec![
+                metric("process.wall_time", 5, 3.0),
+                metric("process.success_rate", 5, 0.8),
+            ],
+        };
+        let candidate = MetricsDocument {
+            metrics: vec![
+                metric("process.wall_time", 5, 200.0),
+                metric("process.success_rate", 5, 1.0),
+            ],
+        };
+
+        let decision = evaluate_policy(&score(67), &reference, &candidate, Some(90), 5);
+        assert_eq!(decision.outcome, "inconclusive");
     }
 }
